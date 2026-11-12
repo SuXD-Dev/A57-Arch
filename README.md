@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/onea57-banner-dark-2x.png">
     <source media="(prefers-color-scheme: light)" srcset="images/onea57-banner-light-2x.png">
-    <img src="images/onea57-banner-light-2x.png" width="100%" alt="OneA57: Arch Linux, next to One UI. Nothing flashed. Switch from an app, come back the same way. A One UI phone and a OneA57 phone, with arrows going both ways.">
+    <img src="images/onea57-banner-light-2x.png" width="100%" alt="OneA57: Arch Linux, AxionAOSP and more, next to One UI on the Galaxy A57 5G. Nothing flashed. A real Galaxy A57 phone running One UI and a OneA57 phone, with arrows going both ways.">
   </picture>
 </p>
 
@@ -52,6 +52,6 @@ More documents:
 
 ## OneA57
 
-**OneA57** is the OneA57 family of alternative ROMs for the **Samsung Galaxy A57 5G (`SM-A576B`)**. This first ROM is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) that boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver and Mesa **Zink** for OpenGL/EGL — on One UI's kernel, from `/data/local/tmp/oneos/system.raw`, with **no partition flashing** and One UI left intact.
+**OneA57** is the family of alternative ROMs for the **Samsung Galaxy A57 5G (`SM-A576B`)** — **Arch Linux**, **AxionAOSP** and more. This first ROM is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) that boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver and Mesa **Zink** for OpenGL/EGL — on One UI's kernel, from `/data/local/tmp/oneos/system.raw`, with **no partition flashing** and One UI left intact.
 
 Built on **[crisazas/OneOS](https://github.com/crisazas/OneOS)** and **[OneOS](https://github.com/fahadalijaved/OneOS)**, with thanks to **DirtyFrag** for starting `A57-Arch` and to the upstream OneOS / radv-xclipse / KDE / Arch Linux ARM projects. See [CREDITS.md](CREDITS.md).

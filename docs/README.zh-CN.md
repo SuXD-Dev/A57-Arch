@@ -11,7 +11,7 @@
   <img alt="许可证：Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-64748B?style=flat-square&labelColor=2B3445">
 </p>
 
-**OneA57** 是面向 **Samsung Galaxy A57 5G（`SM-A576B`，Exynos `s5e8865`，Xclipse 550）** 的 OneA57 ROM 系列。首个 ROM 是 [OneOS Linux](https://github.com/crisazas/OneOS) 的 bring-up 分支，直接在 One UI 的内核之上启动完整的 **Arch Linux ARM（aarch64）** 和 **KDE Plasma Mobile** —— 使用 **radv-xclipse** Vulkan 驱动，并通过 Mesa **Zink** 提供 OpenGL/EGL —— 系统镜像位于 `/data/local/tmp/oneos/system.raw`，**不刷写任何分区，也不修改 Android 启动镜像**。One UI 保持完好，可随时返回。
+**OneA57** 是面向 **Samsung Galaxy A57 5G（`SM-A576B`，Exynos `s5e8865`，Xclipse 550）** 的 OneA57 ROM 系列——包括 **Arch Linux**、**AxionAOSP** 等。首个 ROM 是 [OneOS Linux](https://github.com/crisazas/OneOS) 的 bring-up 分支，直接在 One UI 的内核之上启动完整的 **Arch Linux ARM（aarch64）** 和 **KDE Plasma Mobile** —— 使用 **radv-xclipse** Vulkan 驱动，并通过 Mesa **Zink** 提供 OpenGL/EGL —— 系统镜像位于 `/data/local/tmp/oneos/system.raw`，**不刷写任何分区，也不修改 Android 启动镜像**。One UI 保持完好，可随时返回。
 
 > [!WARNING]
 > **实验性软件。** OneA57 以 root 身份运行，在 One UI 内核上执行原地容器交接。测试前请务必备份重要数据。默认情况下 One UI 内部存储以只读方式挂载。本项目与 Samsung、Google、AMD 均无关联，也不受其支持。启用 `/mnt/oneui` 写入前请阅读 [SECURITY.md](../SECURITY.md)。

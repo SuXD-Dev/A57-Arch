@@ -25,14 +25,16 @@ The launcher icon is the **exact OneOS icon**, not a redraw:
 - Adaptive icon (API 26+, and the only icon used since `minSdk 31`): vector XML copied verbatim from the OneOS `app-android` full flavor — `res/drawable/ic_launcher_background.xml` (#5288E8 → #1C5FD6 gradient), `res/drawable/ic_launcher_foreground.xml` (two overlapping rounded panels, white + 60% white), `res/drawable/ic_launcher_foreground_layer.xml` (16.67% inset), referenced by `res/mipmap-anydpi-v26/ic_launcher*.xml` including `<monochrome>`.
 - Legacy PNGs (`res/mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher{,_round}.png`, 48–192 px) are resized directly from the official OneOS icon artwork (`art/oneos-icon-source.png`, 500×500, identical to `docs/images/redesign/oneos-icon.png`).
 - `art/generate-icon-assets.ps1` regenerates those mipmap PNGs from `art/oneos-icon-source.png`.
-- `art/generate-brand-assets.ps1` generates the OneA57 hero banners and social preview in the exact OneOS visual style from `art/oneos-icon-source.png` (the official OneOS icon, unchanged):
-  - `images/onea57-banner-{light,dark}-2x.png` — 2400×720 README hero banners (exact OneOS icon, OneA57 wordmark, One UI ↔ OneA57 phones).
-  - `images/onea57-social-preview.png` — 1280×640 GitHub social preview.
+- `art/generate-brand-assets.py` (Python 3 + Pillow) generates the OneA57 hero banners and social preview in the exact OneOS visual style using the **real official Samsung Galaxy A57 5G (Awesome Navy) renders** in `art/a57/`:
+  - `a57-front.jpg` — Galaxy A57 front view (the One UI phone).
+  - `a57-front-back.jpg` — Galaxy A57 front + back combo (the OneA57 phone; its screen is replaced with a OneOS-blue OneA57 screen showing the exact OneOS icon, the OneA57 wordmark and the ROM family pills: Arch Linux, AxionAOSP, + more).
+  - `a57-back-right-30.jpg` — spare official back render.
+  - Outputs: `images/onea57-banner-{light,dark}-2x.png` (2400×720 README hero) and `images/onea57-social-preview.png` (1280×640 GitHub social preview).
 - The original `images/banner-{light,dark}-2x.png` and `images/social-preview.png` remain untouched for the archived upstream README (`docs/UPSTREAM_ANDROID_README.md`).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File art\generate-icon-assets.ps1
-powershell -ExecutionPolicy Bypass -File art\generate-brand-assets.ps1
+python art\generate-brand-assets.py
 ```
 
 ## Build & Test
