@@ -21,10 +21,12 @@ export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
 ROT=${X400_ROTATE:-${DISPLAY_AUTO_ROTATE:-1}}
 AX_ARGS=""
 [ -n "${SENSOR_AXES:-}" ] && AX_ARGS="--axes $SENSOR_AXES"
+NATIVE_ARGS=""
+[ -n "${DISPLAY_NATIVE:-}" ] && NATIVE_ARGS="--native $DISPLAY_NATIVE"
 if [ "$ROT" = 1 ]; then
-  exec $G/x400-sensord $AX_ARGS --rotate --hook $G/x400-rotate-hook > /tmp/sensord.log 2>&1
-elif [ -n "$AX_ARGS" ]; then
-  exec $G/x400-sensord $AX_ARGS > /tmp/sensord.log 2>&1
+  exec $G/x400-sensord $AX_ARGS $NATIVE_ARGS --rotate --hook $G/x400-rotate-hook > /tmp/sensord.log 2>&1
+elif [ -n "$AX_ARGS$NATIVE_ARGS" ]; then
+  exec $G/x400-sensord $AX_ARGS $NATIVE_ARGS > /tmp/sensord.log 2>&1
 else
-  echo "x400-sensord: skipped (DISPLAY_AUTO_ROTATE=0 and SENSOR_AXES unset)" > /tmp/sensord.log
+  echo "x400-sensord: skipped (DISPLAY_AUTO_ROTATE=0, SENSOR_AXES and DISPLAY_NATIVE unset)" > /tmp/sensord.log
 fi

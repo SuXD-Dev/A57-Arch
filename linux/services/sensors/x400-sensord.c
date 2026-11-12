@@ -35,16 +35,25 @@ static const char *axes_spec = "x,y,z";   // --axes remaps the sensor axes (e.g.
 static const char *output = "1";
 static const char *hook;
 static int do_rotate, do_dbus = 1, print_only, period_ms = 200, verbose;
+static int native_portrait;               // --native portrait: phone panel (A57), upright portrait is the reference orientation
 static volatile sig_atomic_t stopping;
 
 enum { O_UNDEF, O_NORMAL, O_BOTTOM_UP, O_LEFT_UP, O_RIGHT_UP };
 static const char *const orient_name[] = { "undefined", "normal", "bottom-up", "left-up", "right-up" };
-// KScreen rotation, inputd --rot and logical size per orientation. "normal" is the landscape the session starts in
+// KScreen rotation, inputd --rot and logical size per orientation, indexed O_UNDEF, O_NORMAL, O_BOTTOM_UP, O_LEFT_UP, O_RIGHT_UP.
+// Landscape-native (default, X400 tablet): "normal" (+X up) is the landscape the session starts in
 // (inputd rot 1: the desktop top edge is the touch panel's +X edge).
 static const char *const rot_name[] = { "none", "none", "inverted", "left", "right" };
 static const int touch_rot[] = { 1, 1, 3, 0, 2 };
 static const int logical_w[] = { 2112, 2112, 2112, 1320, 1320 };
 static const int logical_h[] = { 1320, 1320, 1320, 2112, 2112 };
+// Portrait-native (--native portrait, A57 phone): +Y up (O_LEFT_UP) is upright portrait = none; +X up (O_NORMAL) is the phone
+// turned counter-clockwise = kscreen left; -X up (O_BOTTOM_UP) is turned clockwise = kscreen right; -Y up is inverted.
+// Logical sizes assume the A57's 3x scale (1080x2340 -> 360x780 portrait, 780x360 landscape); inputd prefers xdg_output anyway.
+static const char *const rot_name_portrait[] = { "none", "left", "right", "none", "inverted" };
+static const int touch_rot_portrait[] = { 0, 1, 3, 0, 2 };
+static const int logical_w_portrait[] = { 360, 780, 780, 360, 360 };
+static const int logical_h_portrait[] = { 780, 360, 360, 780, 780 };
 
 static void on_sig(int n) { (void)n; stopping = 1; }
 static double now_s(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
@@ -144,13 +153,17 @@ static void run(char *const argv[])
 static void apply_rotation(int o)
 {
   char arg[128], rot[8], w[16], h[16];
-  snprintf(arg, sizeof arg, "output.%s.rotation.%s", output, rot_name[o]);
+  const char *const *rn = native_portrait ? rot_name_portrait : rot_name;
+  const int *tr = native_portrait ? touch_rot_portrait : touch_rot;
+  const int *lw = native_portrait ? logical_w_portrait : logical_w;
+  const int *lh = native_portrait ? logical_h_portrait : logical_h;
+  snprintf(arg, sizeof arg, "output.%s.rotation.%s", output, rn[o]);
   fprintf(stderr, "x400-sensord: orientation %s -> kscreen-doctor %s\n", orient_name[o], arg);
   char *kd[] = { "kscreen-doctor", arg, NULL };
   run(kd);
   if (hook) {
-    snprintf(rot, sizeof rot, "%d", touch_rot[o]); snprintf(w, sizeof w, "%d", logical_w[o]); snprintf(h, sizeof h, "%d", logical_h[o]);
-    char *hk[] = { (char *)hook, (char *)orient_name[o], (char *)rot_name[o], rot, w, h, NULL };
+    snprintf(rot, sizeof rot, "%d", tr[o]); snprintf(w, sizeof w, "%d", lw[o]); snprintf(h, sizeof h, "%d", lh[o]);
+    char *hk[] = { (char *)hook, (char *)orient_name[o], (char *)rn[o], rot, w, h, NULL };
     run(hk);
   }
 }
@@ -228,7 +241,7 @@ static void emit_changed(int idx)
 
 static void update_sensors(void)
 {
-  static int accel_on, light_on, stable_n, cand = O_UNDEF;
+  static int accel_on, light_on, stable_n, cand = O_UNDEF, applied_once;
   int want_accel = claim_count(accel_claimers) > 0 || do_rotate || print_only;
   if (!have_light && access("/run/x400-hw/light_lux", R_OK) == 0) {
     have_light = 1;
@@ -249,11 +262,20 @@ static void update_sensors(void)
       if (o != cur_orient) {
         if (o == cand) stable_n++; else { cand = o; stable_n = 1; }
         if (stable_n >= 3 || cur_orient == O_UNDEF) {   // 3 samples agree, or the very first one
-          cur_orient = o; stable_n = 0;
+          cur_orient = o; stable_n = 0; applied_once = 1;
           if (do_rotate) apply_rotation(o);
           if (conn) emit_changed(1);
         }
-      } else stable_n = 0;
+      } else {
+        stable_n = 0;
+        // Portrait-native starts in the upright reference: write the hook and reset KScreen even while the phone lies flat
+        // (a flat accelerometer cannot tell the orientation, so keep upright rather than inheriting a stale rotation).
+        if (native_portrait && !applied_once) {
+          applied_once = 1;
+          if (do_rotate) apply_rotation(o);
+          if (conn) emit_changed(1);
+        }
+      }
     }
   }
   if (light_on) {
@@ -327,14 +349,16 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[i], "--output") && i + 1 < argc) output = argv[++i];
     else if (!strcmp(argv[i], "--hook") && i + 1 < argc) hook = argv[++i];
     else if (!strcmp(argv[i], "--axes") && i + 1 < argc) axes_spec = argv[++i];
+    else if (!strcmp(argv[i], "--native") && i + 1 < argc) { const char *nv = argv[++i]; if (!strcmp(nv, "portrait")) native_portrait = 1; else if (strcmp(nv, "landscape")) { fprintf(stderr, "x400-sensord: --native must be landscape or portrait\n"); return 2; } }
     else if (!strcmp(argv[i], "--period") && i + 1 < argc) period_ms = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--sysfs") && i + 1 < argc) sysfs = argv[++i];
     else if (!strcmp(argv[i], "--accel-file") && i + 1 < argc) accel_file = argv[++i];
     else if (!strcmp(argv[i], "--light-file") && i + 1 < argc) light_file = argv[++i];
-    else { fprintf(stderr, "usage: x400-sensord [--rotate] [--no-dbus] [--print] [--output N] [--hook CMD] [--axes x,y,z] [--period ms] [-v]\n"
+    else { fprintf(stderr, "usage: x400-sensord [--rotate] [--no-dbus] [--print] [--output N] [--hook CMD] [--axes x,y,z] [--native landscape|portrait] [--period ms] [-v]\n"
                            "  hook args: <orientation> <kscreen rotation> <inputd --rot> <logical width> <logical height>\n"); return 2; }
   }
   parse_axes(axes_spec);
+  if (native_portrait) cur_orient = O_LEFT_UP;   // the reference orientation of a portrait-native phone is upright (+Y up)
   {
     char ssp[256];
     snprintf(ssp, sizeof ssp, "%s/ssp_sensor/enable", sysfs);

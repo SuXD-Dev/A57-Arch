@@ -553,7 +553,15 @@ else
         sleep 1; n=$((n + 1))
     done
     say "first frame after ${n}s"
-    "$LSTAGE/display.sh" "$LSTAGE" "$D/fb/fb.bin" "${DISPLAY_WIDTH:-2112}" "${DISPLAY_HEIGHT:-1320}" --power > "$D/logs/display.log" 2>&1 &
+    NOFD_ENV=""
+    [ -n "${X400_NOFD:-}" ] && NOFD_ENV="X400_NOFD=$X400_NOFD"
+    # Pin the panel to the device's refresh rate (X400_HZ; default in the helper is 90 for x400).
+    # Panels like the A57 only expose 60/120 Hz, so 90 is rejected by setDesiredDisplayModeSpecs.
+    HZ_PIN=${X400_HZ:-${ONEOS_HZ:-${DISPLAY_HZ:-}}}
+    HZ_ENV=""
+    [ -n "$HZ_PIN" ] && HZ_ENV="X400_HZ=$HZ_PIN"
+    [ -n "${X400_HZ_AUTO:-}" ] && HZ_ENV="$HZ_ENV X400_HZ_AUTO=$X400_HZ_AUTO"
+    env $NOFD_ENV $HZ_ENV "$LSTAGE/display.sh" "$LSTAGE" "$D/fb/fb.bin" "${DISPLAY_WIDTH:-2112}" "${DISPLAY_HEIGHT:-1320}" --power > "$D/logs/display.log" 2>&1 &
     say "display helper $!"
     sleep 2
 fi

@@ -9,3 +9,13 @@ switcher/patches/fold8-coloros/systemui.patch whitespace=-blank-at-eol
 # The guarded placeholder jar is hashed byte-for-byte by oneos_switch.sh (guards.txt).
 devices/a57/overlays/services_patched.jar -text
 devices/a57/overlays/guards.txt -text
+
+# device.env is sourced by /system/bin/sh (mksh), which keeps CR as part of values.
+*.env text eol=lf
+# Extensionless helper scripts and configs executed/sourced inside the guest.
+x400-rotate-hook text eol=lf
+x400-brightness text eol=lf
+oneos-wps-locate text eol=lf
+kwinrc-keyboard text eol=lf
+# Radio stage config copied verbatim into the guest.
+devices/a57/radio/stage/** text eol=lf

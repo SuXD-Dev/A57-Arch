@@ -133,10 +133,12 @@ public final class X400Display {
         t.start();
     }
 
-    // One UI's framework (stopped) is what normally gives the panel its landscape projection; our own surfaceflinger starts with the panel's native
-    // portrait one (ROTATION_0, 1320x2112) and then this landscape layer (2112x1320) is shown squeezed and cut. Turn the display 90 like One UI has it.
-    // Same call DisplayManagerService makes (setDisplayProjection(ROTATION_90, layerStackRect, displayRect)); needs only surfaceflinger.
+    // One UI's framework (stopped) normally sets the panel projection. The X400 tablet has a landscape-native panel (2112x1320): its own
+    // surfaceflinger starts with the portrait projection (ROTATION_0, 1320x2112) and a landscape layer is shown squeezed and cut, so turn
+    // the display 90 like One UI has it. Portrait-native phones (A57, 1080x2340) are already upright: keep ROTATION_0 and match the layer rect.
+    // Same call DisplayManagerService makes (setDisplayProjection(rot, layerStackRect, displayRect)); needs only surfaceflinger.
     private static void setProjection(int w, int h) {
+        int rot = w > h ? 1 : 0;   // landscape layer -> ROTATION_90; portrait layer -> ROTATION_0
         try {
             Class<?> R = Class.forName("android.graphics.Rect");
             Object rect = R.getConstructor(int.class, int.class, int.class, int.class).newInstance(0, 0, w, h);
@@ -145,13 +147,13 @@ public final class X400Display {
             Method m = null;
             try {
                 m = TX.getMethod("setDisplayProjection", Class.forName("android.os.IBinder"), int.class, R, R);
-                m.invoke(tx, token, 1 /* ROTATION_90 */, rect, rect);
+                m.invoke(tx, token, rot, rect, rect);
             } catch (Throwable onTransaction) {
                 m = SC.getMethod("setDisplayProjection", Class.forName("android.os.IBinder"), int.class, R, R);
-                m.invoke(null, token, 1, rect, rect);
+                m.invoke(null, token, rot, rect, rect);
             }
             TX.getMethod("apply").invoke(tx);
-            log("display projection ROTATION_90 " + w + "x" + h + " (via " + m.getDeclaringClass().getSimpleName() + ")");
+            log("display projection ROTATION_" + (rot == 1 ? "90" : "0") + " " + w + "x" + h + " (via " + m.getDeclaringClass().getSimpleName() + ")");
         } catch (Throwable refused) {
             log("the display projection could not be set (" + refused + ")");
         }

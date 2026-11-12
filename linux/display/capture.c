@@ -47,6 +47,60 @@ static struct pw_buffer *inflight, *pending;
 static uint64_t sent_frames, copied_frames, raced, race_checked, replaced, arrived;
 static int negotiated_dmabuf, racecheck;
 static uint32_t out_transform;   // wl_output transform of KWin's output (0 normal, 1 = 90, 2 = 180, 3 = 270): sent with every frame, the helper turns the layer by it
+static uint32_t out_w = 2112, out_h = 1320;   // the physical panel's frame-file size (ONEOS_DISPLAY_WIDTH x ONEOS_DISPLAY_HEIGHT)
+static int started, restart_requested;         // a rotation after streaming started makes capture re-exec and negotiate a fresh stream at the new size
+static int rot_override;                       // 0 = derive from out_transform, 1 = force clockwise, 3 = force counter-clockwise (X400_ROT_MODE=cw|ccw)
+
+// Rotate the CPU frame (src_w x src_h) into the fixed panel frame file (out_w x out_h).
+// KWin's virtual output follows the PipeWire stream size, and its screencast source keeps the
+// stream resolution chosen when the stream was created. Restarting capture after a 90/270 output
+// rotation lets the new stream start at KWin's transposed pixelSize. For 90/270 those frames are
+// upright landscape; the physical panel is portrait, so turn them clockwise (left) or counter-clockwise (right).
+static void copy_frame(const uint8_t *src, uint32_t src_stride, uint32_t src_w, uint32_t src_h, uint8_t *dst, int rot)
+{
+  if (src_w == out_w && src_h == out_h) {
+    if (rot == 2) { // 180 degrees: row y comes from row src_h-1-y, reversed
+      for (uint32_t y = 0; y < out_h; y++) {
+        const uint8_t *s = src + (size_t)(src_h - 1 - y) * src_stride;
+        uint8_t *d = dst + (size_t)y * out_w * 4;
+        for (uint32_t x = 0; x < out_w; x++) memcpy(d + (size_t)x * 4, s + (size_t)(src_w - 1 - x) * 4, 4);
+      }
+    } else {
+      for (uint32_t y = 0; y < out_h; y++) memcpy(dst + (size_t)y * out_w * 4, src + (size_t)y * src_stride, out_w * 4);
+    }
+    return;
+  }
+  if (src_w == out_h && src_h == out_w) {
+    if (rot == 1) { // 90 degrees clockwise: x' = out_w-1-y, y' = x
+      for (uint32_t y = 0; y < src_h; y++) {
+        const uint8_t *s = src + (size_t)y * src_stride;
+        for (uint32_t x = 0; x < src_w; x++) {
+          uint32_t dx = out_w - 1 - y, dy = x;
+          memcpy(dst + ((size_t)dy * out_w + dx) * 4, s + (size_t)x * 4, 4);
+        }
+      }
+    } else if (rot == 2) { // 180 degrees: x' = out_w-1-x, y' = out_h-1-y
+      for (uint32_t y = 0; y < src_h; y++) {
+        const uint8_t *s = src + (size_t)y * src_stride;
+        for (uint32_t x = 0; x < src_w; x++) {
+          uint32_t dx = out_w - 1 - x, dy = out_h - 1 - y;
+          memcpy(dst + ((size_t)dy * out_w + dx) * 4, s + (size_t)x * 4, 4);
+        }
+      }
+    } else { // 90 degrees counter-clockwise: x' = y, y' = out_h-1-x
+      for (uint32_t y = 0; y < src_h; y++) {
+        const uint8_t *s = src + (size_t)y * src_stride;
+        for (uint32_t x = 0; x < src_w; x++) {
+          uint32_t dx = y, dy = out_h - 1 - x;
+          memcpy(dst + ((size_t)dy * out_w + dx) * 4, s + (size_t)x * 4, 4);
+        }
+      }
+    }
+    return;
+  }
+  uint32_t rows = src_h < out_h ? src_h : out_h, cols = src_w < out_w ? src_w : out_w;
+  for (uint32_t y = 0; y < rows; y++) memcpy(dst + (size_t)y * out_w * 4, src + (size_t)y * src_stride, cols * 4);
+}
 
 static void count_frame(void)
 {
@@ -163,7 +217,20 @@ static void on_remove_buffer(void *d, struct pw_buffer *b)
 }
 
 static void o_geometry(void *d, struct wl_output *o, int32_t x, int32_t y, int32_t pw, int32_t ph, int32_t sub, const char *make, const char *model, int32_t tr)
-{ (void)d; (void)o; (void)x; (void)y; (void)pw; (void)ph; (void)sub; (void)make; (void)model; if ((uint32_t)tr != out_transform) fprintf(stderr, "capture: output transform %d\n", tr); out_transform = (uint32_t)tr & 7; }
+{
+  (void)d; (void)o; (void)x; (void)y; (void)pw; (void)ph; (void)sub; (void)make; (void)model;
+  uint32_t nt = (uint32_t)tr & 7;
+  if (nt != out_transform) {
+    fprintf(stderr, "capture: output transform %u -> %u\n", out_transform, nt);
+    out_transform = nt;
+    if (started) {
+      // KWin keeps a screencast stream's resolution from creation and does not renegotiate it
+      // when the output rotates. Leave the loop so main() can re-exec and open a fresh stream.
+      restart_requested = 1;
+      pw_main_loop_quit(loop);
+    }
+  }
+}
 static void o_mode(void *d, struct wl_output *o, uint32_t f, int32_t w, int32_t h, int32_t r) { (void)d; (void)o; (void)f; (void)w; (void)h; (void)r; }
 static void o_done(void *d, struct wl_output *o) { (void)d; (void)o; }
 static void o_scale(void *d, struct wl_output *o, int32_t f) { (void)d; (void)o; (void)f; }
@@ -200,13 +267,17 @@ static void on_param(void *d, uint32_t id, const struct spa_pod *param)
   // with a dma-buf KWin first sends the modifiers it can still pick from, then the one it chose: the buffers are asked for on the second
   if (mp && (mp->flags & SPA_POD_PROP_FLAG_DONT_FIXATE) && SPA_POD_CHOICE_N_VALUES(&mp->value) > 1) return;
   negotiated_dmabuf = mp != NULL;
-  size_t need = FB_PIXELS + (size_t)vinfo.size.width * vinfo.size.height * 4;
+  if (vinfo.size.width != out_w && vinfo.size.height != out_h && vinfo.size.width != out_h && vinfo.size.height != out_w)
+    fprintf(stderr, "capture: warning: KWin format %ux%u does not match panel %ux%u\n", vinfo.size.width, vinfo.size.height, out_w, out_h);
+  // The frame file is always the physical panel's portrait size; copy_frame() turns a transposed
+  // 90/270 stream back into it.
+  size_t need = FB_PIXELS + (size_t)out_w * out_h * 4;
   int fd = open(path, O_RDWR | O_CREAT, 0666);
   if (fd < 0 || ftruncate(fd, need)) { perror("capture: frame file"); pw_main_loop_quit(loop); return; }
   if (map) munmap(map, map_size);
   map = mmap(NULL, need, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0); map_size = need; close(fd);
   struct fb_header *h = (struct fb_header *)map;
-  h->width = vinfo.size.width; h->height = vinfo.size.height; h->stride = vinfo.size.width * 4; h->format = 5; h->magic = FB_MAGIC;
+  h->width = out_w; h->height = out_h; h->stride = out_w * 4; h->format = 5; h->magic = FB_MAGIC;
   uint8_t b[512]; struct spa_pod_builder pb = SPA_POD_BUILDER_INIT(b, sizeof b);
   const struct spa_pod *p = spa_pod_builder_add_object(&pb, SPA_TYPE_OBJECT_ParamBuffers, SPA_PARAM_Buffers,
     SPA_PARAM_BUFFERS_buffers, SPA_POD_CHOICE_RANGE_Int(4, 2, 8),
@@ -247,7 +318,8 @@ static void on_process(void *d)
     if (src) {
       src += sd->chunk->offset;
       if (dmabuf) dmabuf_sync((int)sd->fd, 1);
-      for (uint32_t y = 0; y < h->height; y++) memcpy(map + FB_PIXELS + (size_t)y * h->stride, src + (size_t)y * stride, h->width * 4);
+      int rot = rot_override ? rot_override : (out_transform == 1 ? 1 : out_transform == 3 ? 3 : out_transform == 2 ? 2 : 0);
+      copy_frame(src, stride, vinfo.size.width, vinfo.size.height, map + FB_PIXELS, rot);
       if (dmabuf) dmabuf_sync((int)sd->fd, 0);
       __atomic_store_n(&h->seq, ++seq, __ATOMIC_RELEASE);
       copied_frames++;
@@ -258,19 +330,37 @@ static void on_process(void *d)
 }
 
 static void on_state(void *d, enum pw_stream_state o, enum pw_stream_state n, const char *e)
-{ (void)d; (void)o; fprintf(stderr, "capture: stream %s%s%s\n", pw_stream_state_as_string(n), e ? ": " : "", e ? e : ""); if (n == PW_STREAM_STATE_ERROR) pw_main_loop_quit(loop); }
+{
+  (void)d; (void)o;
+  fprintf(stderr, "capture: stream %s%s%s\n", pw_stream_state_as_string(n), e ? ": " : "", e ? e : "");
+  if (n == PW_STREAM_STATE_STREAMING) started = 1;
+  if (n == PW_STREAM_STATE_ERROR) pw_main_loop_quit(loop);
+}
 static const struct pw_stream_events ev = { PW_VERSION_STREAM_EVENTS, .state_changed = on_state, .param_changed = on_param, .process = on_process, .add_buffer = on_add_buffer, .remove_buffer = on_remove_buffer };
 
 int main(int argc, char **argv)
 {
   if (argc < 2) { fprintf(stderr, "usage: capture FILE\n"); return 2; }
   path = argv[1];
+  {
+    const char *sw = getenv("ONEOS_DISPLAY_WIDTH");
+    if (!sw) sw = getenv("X400_DISPLAY_WIDTH");
+    const char *sh = getenv("ONEOS_DISPLAY_HEIGHT");
+    if (!sh) sh = getenv("X400_DISPLAY_HEIGHT");
+    if (sw && atoi(sw) > 0) out_w = (uint32_t)atoi(sw);
+    if (sh && atoi(sh) > 0) out_h = (uint32_t)atoi(sh);
+    const char *rm = getenv("X400_ROT_MODE");
+    if (rm && !strcmp(rm, "cw")) rot_override = 1;
+    else if (rm && !strcmp(rm, "ccw")) rot_override = 3;
+    else if (rm && !strcmp(rm, "inv")) rot_override = 2;
+  }
   clock_gettime(CLOCK_MONOTONIC, &t0);
   dpy = wl_display_connect(NULL);
   if (!dpy) { fprintf(stderr, "capture: no Wayland display (%s)\n", getenv("WAYLAND_DISPLAY") ? getenv("WAYLAND_DISPLAY") : "unset"); return 1; }
   struct wl_registry *r = wl_display_get_registry(dpy);
   wl_registry_add_listener(r, &reg_l, NULL);
   wl_display_roundtrip(dpy);
+  wl_display_roundtrip(dpy);   // deliver wl_output geometry (out_transform) before choosing the offered size
   if (!output || !cast) { fprintf(stderr, "capture: KWin offers no %s\n", !output ? "wl_output" : "zkde_screencast"); return 1; }
   struct zkde_screencast_stream_unstable_v1 *s = zkde_screencast_unstable_v1_stream_output(cast, output, ZKDE_SCREENCAST_UNSTABLE_V1_POINTER_EMBEDDED);
   zkde_screencast_stream_unstable_v1_add_listener(s, &sl, NULL);
@@ -300,6 +390,15 @@ int main(int argc, char **argv)
   if (!mf) mf = getenv("X400_MAXFR");
   int maxfps = (mf && mf[0] >= '1' && mf[0] <= '9') ? atoi(mf) : 0;
   int mfm = maxfps > 0 ? 3 : (mf && !strcmp(mf, "range") ? 1 : mf && !strcmp(mf, "omit") ? 2 : 0);
+  // The offered size is the stream's default: KWin's screencast resizes its virtual output to the
+  // negotiated size when the source follows the stream size. Offering the X400 default (2112x1320)
+  // on a phone with a 1080x2340 virtual output made KWin resize the output away from the panel mode
+  // and the stream stuck at 2112x1320 (black screen). Offer the current output pixelSize: the panel
+  // size, transposed when KWin's output transform is 90/270 (a fresh stream is opened after rotation).
+  uint32_t offer_w = out_w, offer_h = out_h;
+  if (out_transform & 1) { offer_w = out_h; offer_h = out_w; }
+  struct spa_rectangle offer_size = { offer_w, offer_h };
+  fprintf(stderr, "capture: offering output size %ux%u (transform %u, panel %ux%u)\n", offer_w, offer_h, out_transform, out_w, out_h);
   for (int dm = 1; dm >= 0; dm--) {
     if (dm && fr && !strcmp(fr, "copy")) continue;
     struct spa_pod_frame f[2];
@@ -313,7 +412,7 @@ int main(int argc, char **argv)
       spa_pod_builder_add(&pb, SPA_FORMAT_VIDEO_format, SPA_POD_CHOICE_ENUM_Id(3, SPA_VIDEO_FORMAT_BGRx, SPA_VIDEO_FORMAT_BGRx, SPA_VIDEO_FORMAT_BGRA), 0);
     }
     spa_pod_builder_add(&pb,
-      SPA_FORMAT_VIDEO_size, SPA_POD_CHOICE_RANGE_Rectangle(&SPA_RECTANGLE(2112, 1320), &SPA_RECTANGLE(1, 1), &SPA_RECTANGLE(8192, 8192)),
+      SPA_FORMAT_VIDEO_size, SPA_POD_CHOICE_RANGE_Rectangle(&offer_size, &SPA_RECTANGLE(1, 1), &SPA_RECTANGLE(8192, 8192)),
       SPA_FORMAT_VIDEO_framerate, SPA_POD_CHOICE_RANGE_Fraction(&SPA_FRACTION(60, 1), &SPA_FRACTION(0, 1), &SPA_FRACTION(1000, 1)), 0);
     if (mfm == 3) spa_pod_builder_add(&pb, SPA_FORMAT_VIDEO_maxFramerate, SPA_POD_CHOICE_RANGE_Fraction(&SPA_FRACTION(maxfps, 1), &SPA_FRACTION(0, 1), &SPA_FRACTION(maxfps, 1)), 0);
     else if (mfm == 0) spa_pod_builder_add(&pb, SPA_FORMAT_VIDEO_maxFramerate, SPA_POD_Fraction(&SPA_FRACTION(0, 1)), 0);
@@ -329,5 +428,18 @@ int main(int argc, char **argv)
   if (pw_stream_connect(stream, PW_DIRECTION_INPUT, node, PW_STREAM_FLAG_AUTOCONNECT | PW_STREAM_FLAG_MAP_BUFFERS, params, np) < 0) { fprintf(stderr, "capture: pw_stream_connect failed\n"); return 1; }
   pw_main_loop_run(loop);
   pw_stream_destroy(stream); pw_main_loop_destroy(loop);
+  if (restart_requested) {
+    fprintf(stderr, "capture: output rotated; re-exec to negotiate a fresh stream\n");
+    zkde_screencast_stream_unstable_v1_destroy(s);
+    zkde_screencast_unstable_v1_destroy(cast);
+    wl_display_flush(dpy);
+    wl_display_disconnect(dpy);
+    execv(argv[0], argv);
+    perror("capture: execv");
+    return 1;
+  }
+  zkde_screencast_stream_unstable_v1_destroy(s);
+  zkde_screencast_unstable_v1_destroy(cast);
+  wl_display_disconnect(dpy);
   return 0;
 }

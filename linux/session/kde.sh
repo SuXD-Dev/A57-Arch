@@ -31,7 +31,7 @@ elif [ -n "$SHIM" ]; then
 fi
 
 if [ -e /tmp/x400-debug ]; then
-  export QT_LOGGING_RULES="kwin_screencast.debug=true;kwin_core.debug=true;kwin_scene_opengl.debug=true;kwin_wayland_backend.debug=true" PIPEWIRE_DEBUG=${PWDBG:-2}
+  export QT_FORCE_STDERR_LOGGING=1 QT_LOGGING_RULES="kwin_screencast.debug=true;kwin_core.debug=true;kwin_scene_opengl.debug=true;kwin_wayland_backend.debug=true" PIPEWIRE_DEBUG=${PWDBG:-2}
 else
   export QT_LOGGING_RULES="kwin_*.debug=false" PIPEWIRE_DEBUG=${PWDBG:-1}
 fi
@@ -146,6 +146,38 @@ fi
 
 # Start radio (NetworkManager + wpa_supplicant) in parallel with KWin so NM is on system D-Bus early
 grp radio
+
+# PowerDevil 6.8+ turns the output off (org_kde_kwin_dpms Off) and dims it by default after an idle
+# timeout. On the virtual/wlhost output that makes KWin's kscreen effect fade the whole desktop to
+# black while SurfaceFlinger keeps the panel on; there is no real monitor to power back on. Disable
+# idle dimming, DPMS display-off and auto-suspend for every profile by default. The direct-DRM
+# lockscreen setup below keeps its own short-timeout policy.
+if [ "${DISPLAY_BACKEND:-wlhost}" != drm ] || [ "${ONEOS_LOCKSCREEN:-0}" != 1 ] || [ ! -x /usr/lib/kscreenlocker_greet ]; then
+  mkdir -p "$UH/.config"
+  cat > "$UH/.config/powerdevilrc" <<'PWRDEV'
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[LowBattery][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+
+[LowBattery][SuspendAndShutdown]
+AutoSuspendAction=0
+PWRDEV
+  [ "$U" != root ] && chown "$UIDN:$UIDN" "$UH/.config/powerdevilrc" 2>/dev/null || true
+fi
 
 if [ "${DISPLAY_BACKEND:-wlhost}" = drm ]; then
   # Direct DRM/KMS mode for KWin 6 (NoopSession opens /dev/dri/card0 and touchscreen directly)
@@ -385,11 +417,13 @@ if [ "${DISPLAY_BACKEND:-wlhost}" != drm ]; then
   else
     INPUTD_PEN=$PEN_DEV
   fi
-  /tmp/inputd --touch "$TOUCH_DEV" --pen "$INPUTD_PEN" --rot "$DISP_ROT" --size "${DISP_W}x${DISP_H}" --grab > /tmp/inputd.log 2>&1 &
+  /tmp/inputd --touch "$TOUCH_DEV" --pen "$INPUTD_PEN" --rot "$DISP_ROT" --size "${DISP_W}x${DISP_H}" --native "${DISPLAY_NATIVE:-landscape}" --grab > /tmp/inputd.log 2>&1 &
   grp input
   sleep 1
   CAP_MAXFR=${ONEOS_MAXFR:-zero}
-  ONEOS_MAXFR="$CAP_MAXFR" X400_MAXFR="$CAP_MAXFR" PIPEWIRE_DEBUG=${PWDBG:-1} /tmp/capture /tmp/fb/fb.bin > /tmp/capture.log 2>&1 &
+  CAP_NOFD=""
+  [ -n "${X400_NOFD:-}" ] && CAP_NOFD="X400_NOFD=$X400_NOFD"
+  env $CAP_NOFD ONEOS_DISPLAY_WIDTH="$DISP_W" ONEOS_DISPLAY_HEIGHT="$DISP_H" ONEOS_FRAMES="${ONEOS_FRAMES:-${X400_FRAMES:-}}" ONEOS_MAXFR="$CAP_MAXFR" X400_MAXFR="$CAP_MAXFR" PIPEWIRE_DEBUG=${PWDBG:-1} /tmp/capture /tmp/fb/fb.bin > /tmp/capture.log 2>&1 &
 else
   grp input
 fi

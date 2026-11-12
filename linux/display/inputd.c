@@ -4,8 +4,10 @@
 // rot 1 (default): x' = y * W / (Ymax+1), y' = (Xmax - x) * H / (Xmax+1)    rot 0: no rotation    rot 3: the opposite turn
 // Rotation follows KWin's output: the orientation file (--orient, default /tmp/x400-orientation.env, written by x400/sensors/x400-rotate-hook) is read at
 // start, on SIGHUP and when it is replaced (inotify), and sets the mapping and the logical size without letting go of the grab. The mapping comes from
-// X400_KSCREEN_ROT (none 1, left 2, inverted 3, right 0: measured on the panel, see x400/display/ROTATION.md); X400_TOUCH_ROT is only used when that is missing.
-// Usage: inputd [--touch /dev/input/event8|none] [--pen /dev/input/event10] [--rot N] [--size WxH] [--orient FILE|none] [--keyboard NAME|none] [--touchpad NAME|none]
+// X400_KSCREEN_ROT; X400_TOUCH_ROT is only used when that is missing. The name mapping depends on the panel/touch native
+// orientation (--native, default landscape): landscape-native tablets (X400) need none 1, left 2, inverted 3, right 0
+// (measured, see x400/display/ROTATION.md); portrait-native phones (A57) use the output transform itself (none 0, left 1, inverted 2, right 3).
+// Usage: inputd [--touch /dev/input/event8|none] [--pen /dev/input/event10] [--rot N] [--size WxH] [--orient FILE|none] [--native landscape|portrait] [--keyboard NAME|none] [--touchpad NAME|none]
 //               [--pad-gain F] [--natural-scroll] [--grab] [--quiet] [--trace]
 // The pen: position and hover, tip = left button, barrel button + tip = right, eraser = middle (no pressure/tilt: see x400/input/RESULT.md).
 // The keyboard cover (--keyboard, default "Book Cover Keyboard") goes in as keyboard_key (KWin's clients repeat the key themselves, so auto-repeat events are dropped).
@@ -40,7 +42,7 @@ static volatile int reload;
 static void on_sig(int n) { (void)n; stopping = 1; }
 static void on_hup(int n) { (void)n; reload = 1; }
 static struct zxdg_output_manager_v1 *xman; static struct wl_output *wout; static int xdg_size;
-static int W = 2112, H = 1320, rot = 1, quiet, trace;
+static int W = 2112, H = 1320, rot = 1, quiet, trace, native_portrait;
 // KWin's coordinates for fake_input are the logical ones (output size / scale: 1408x880 at scale 1.5), so the size comes from xdg_output and follows scale and rotation live
 static void xo_pos(void *d, struct zxdg_output_v1 *o, int32_t x, int32_t y) { (void)d; (void)o; (void)x; (void)y; }
 static void xo_size(void *d, struct zxdg_output_v1 *o, int32_t w, int32_t h)
@@ -90,7 +92,11 @@ static int read_orient(void)
   }
   fclose(f);
   int nr = tr;
-  if (!strcmp(ks, "none")) nr = 1; else if (!strcmp(ks, "left")) nr = 2; else if (!strcmp(ks, "inverted")) nr = 3; else if (!strcmp(ks, "right")) nr = 0;
+  if (native_portrait) {
+    if (!strcmp(ks, "none")) nr = 0; else if (!strcmp(ks, "left")) nr = 1; else if (!strcmp(ks, "inverted")) nr = 2; else if (!strcmp(ks, "right")) nr = 3;
+  } else {
+    if (!strcmp(ks, "none")) nr = 1; else if (!strcmp(ks, "left")) nr = 2; else if (!strcmp(ks, "inverted")) nr = 3; else if (!strcmp(ks, "right")) nr = 0;
+  }
   if (nr < 0 || nr > 3 || w <= 0 || h <= 0) { fprintf(stderr, "inputd: %s: no usable orientation (kscreen '%s', rot %d, %dx%d)\n", orient_path, ks, tr, w, h); return 0; }
   if (xdg_size) { w = W; h = H; }   // KWin's own logical size wins over the file's
   if (nr == rot && w == W && h == H) return 0;
@@ -322,8 +328,26 @@ static int find_event(const char *name, char *path, size_t len)
 
 static int is_side_key(const char *path)
 {
+  // Never grab the side/power keys: their presses belong to the host switcher (OneOS return chord).
+  // Older tablets keep them on event0..3 and the touchscreen on event8; on the A57 the touchscreen is
+  // event4 (sec_touchscreen) and only event0/1 are keys (gpio_keys / s2mpu15-power-keys), so decide by
+  // the input device name when sysfs is readable and fall back to the old range only if it is not.
   const char *n = strstr(path, "event"); int k;
-  return n && sscanf(n + 5, "%d", &k) == 1 && k >= 0 && k <= 4;
+  if (!n || sscanf(n + 5, "%d", &k) != 1) return 0;
+  char p[128], name[128] = "";
+  snprintf(p, sizeof p, "/sys/class/input/event%d/device/name", k);
+  FILE *f = fopen(p, "r");
+  if (f) {
+    if (!fgets(name, sizeof name, f)) name[0] = 0;
+    fclose(f);
+    if (name[0]) {
+      int side = strstr(name, "gpio_keys") || strstr(name, "power-keys") || strstr(name, "power_keys") ||
+                 strstr(name, "s2mpu") || strstr(name, "side-key") || strstr(name, "side_key") ||
+                 strstr(name, "sec_pmic") || (strstr(name, "keys") && !strstr(name, "touch"));
+      return side != 0;
+    }
+  }
+  return k >= 0 && k <= 4;
 }
 
 int main(int argc, char **argv)
@@ -335,6 +359,7 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[i], "--rot") && i + 1 < argc) rot = atoi(argv[++i]);
     else if (!strcmp(argv[i], "--size") && i + 1 < argc) sscanf(argv[++i], "%dx%d", &W, &H);
     else if (!strcmp(argv[i], "--orient") && i + 1 < argc) { orient_path = argv[++i]; if (!strcmp(orient_path, "none")) orient_path = NULL; }
+  else if (!strcmp(argv[i], "--native") && i + 1 < argc) { const char *nv = argv[++i]; native_portrait = !strcmp(nv, "portrait"); if (strcmp(nv, "portrait") && strcmp(nv, "landscape")) { fprintf(stderr, "inputd: --native must be landscape or portrait\n"); return 2; } }
     else if (!strcmp(argv[i], "--keyboard") && i + 1 < argc) kbname = argv[++i];
     else if (!strcmp(argv[i], "--touchpad") && i + 1 < argc) tpname = argv[++i];
     else if (!strcmp(argv[i], "--pad-gain") && i + 1 < argc) pad_gain = atof(argv[++i]);
@@ -342,7 +367,7 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[i], "--grab")) grab = 1;
     else if (!strcmp(argv[i], "--quiet")) quiet = 1;
     else if (!strcmp(argv[i], "--trace")) trace = 1;
-    else { fprintf(stderr, "usage: inputd [--touch DEV] [--pen DEV] [--rot 0..3] [--size WxH] [--orient FILE|none] [--keyboard NAME|none] [--touchpad NAME|none] [--pad-gain F] [--natural-scroll] [--grab] [--quiet] [--trace]\n"); return 2; }
+    else { fprintf(stderr, "usage: inputd [--touch DEV] [--pen DEV] [--rot 0..3] [--size WxH] [--orient FILE|none] [--native landscape|portrait] [--keyboard NAME|none] [--touchpad NAME|none] [--pad-gain F] [--natural-scroll] [--grab] [--quiet] [--trace]\n"); return 2; }
   }
   if (is_side_key(touch) || (pen && strcmp(pen, "none") && is_side_key(pen))) { fprintf(stderr, "inputd: refusing the side keys\n"); return 2; }
   struct sigaction sa = { .sa_handler = on_sig }; sigemptyset(&sa.sa_mask);
