@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>OneA57 — Arch Linux ARM + Plasma Mobile no Galaxy A57</title>
+  <meta name="description" content="OneA57 roda Arch Linux ARM + KDE Plasma Mobile como convidado dentro do OneOS no Galaxy A57 5G (SM-A576B), no kernel da One UI — sem flash, sem GSI. v0.1.0 experimental.">
+  <meta name="author" content="OneA57 (SuXD-Dev)">
+  <meta name="theme-color" content="#000f1f">
+  <meta name="color-scheme" content="dark light">
+  <meta name="application-name" content="OneA57">
+  <link rel="canonical" href="https://suxd-dev.github.io/A57-Arch/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OneA57">
+  <meta property="og:title" content="OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G">
+  <meta property="og:description" content="Arch Linux ARM + KDE Plasma Mobile como convidado dentro do OneOS no Galaxy A57 5G, no kernel da One UI. Sem flash, sem GSI. v0.1.0 experimental.">
+  <meta property="og:url" content="https://suxd-dev.github.io/A57-Arch/">
+  <meta property="og:image" content="https://suxd-dev.github.io/A57-Arch/site-assets/img/onea57-social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="OneA57: Arch Linux, AxionAOSP e mais, ao lado da One UI no Galaxy A57 5G. Nada foi flashado.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G">
+  <meta name="twitter:description" content="Arch Linux ARM + KDE Plasma Mobile como convidado dentro do OneOS no Galaxy A57 5G, no kernel da One UI. Sem flash, sem GSI.">
+  <meta name="twitter:image" content="https://suxd-dev.github.io/A57-Arch/site-assets/img/onea57-social-preview.png">
+  <meta name="twitter:image:alt" content="OneA57: Arch Linux, AxionAOSP e mais, ao lado da One UI no Galaxy A57 5G.">
+
+  <link rel="icon" href="site-assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="site-assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="site-assets/img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="site-assets/style.css">
+
+  <script>
+    (function () {
+      var d = document.documentElement, t = null, l = null;
+      try { t = localStorage.getItem('onea57-theme'); l = localStorage.getItem('onea57-lang'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+      }
+      d.setAttribute('data-theme', t);
+      if (t === 'light') {
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', '#f3f6ff');
+      }
+      if (l !== 'en') l = 'pt';
+      d.setAttribute('data-lang', l);
+      if (l === 'en') d.setAttribute('lang', 'en');
+      window.__onea57Lang = l;
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"OneA57","softwareVersion":"0.1.0","operatingSystem":"Android 17 (One UI 9)","applicationCategory":"Utilities","license":"https://www.apache.org/licenses/LICENSE-2.0","url":"https://suxd-dev.github.io/A57-Arch/","downloadUrl":"https://github.com/SuXD-Dev/A57-Arch/releases","codeRepository":"https://github.com/SuXD-Dev/A57-Arch","description":"Arch Linux ARM + KDE Plasma Mobile como convidado dentro do OneOS no Galaxy A57 5G, no kernel da One UI, sem flash e sem GSI."}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo" data-i18n="a11y.skip">Pular para o conteúdo</a>
+
+  <!-- Icon sprite (inline SVG, stroke 2, 24px grid) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="logo-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4C8CF7"/>
+          <stop offset="1" stop-color="#2260E2"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#logo-g)" d="M32 3c9.6 0 14.4 0 19 1.9a16 16 0 0 1 8.1 8.1C61 17.6 61 22.4 61 32s0 14.4-1.9 19a16 16 0 0 1-8.1 8.1C46.4 61 41.6 61 32 61s-14.4 0-19-1.9a16 16 0 0 1-8.1-8.1C3 46.4 3 41.6 3 32s0-14.4 1.9-19A16 16 0 0 1 13 4.9C17.6 3 22.4 3 32 3Z"/>
+      <rect x="26.5" y="18.5" width="17.5" height="27" rx="5.2" fill="#A9C4F5"/>
+      <rect x="20" y="22" width="18.5" height="30.5" rx="5.6" fill="#FFFFFF"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5"/><path d="m6 11 6-6 6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="M21 8v8a2 2 0 0 1-1 1.73l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.73l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+    <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-hard-drive" viewBox="0 0 24 24"><path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01M10 16h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></symbol>
+  </svg>
+
+  <header class="app-bar" id="app-bar">
+    <div class="container app-bar__inner">
+      <a class="brand" href="#top">
+        <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg>
+        <span class="brand__name">OneA57</span>
+        <span class="brand__ver" data-i18n="brand.ver">v0.1.0 · experimental</span>
+      </a>
+
+      <nav class="nav" aria-label="Seções" data-i18n-attr="aria-label:a11y.navMain">
+        <ul class="nav__list" id="nav-list">
+          <li><a class="nav__link" href="#o-que-e" data-i18n="nav.what">O que é</a></li>
+          <li><a class="nav__link" href="#como-funciona" data-i18n="nav.how">Como funciona</a></li>
+          <li><a class="nav__link" href="#requisitos" data-i18n="nav.req">Requisitos</a></li>
+          <li><a class="nav__link" href="#instalacao" data-i18n="nav.install">Instalação</a></li>
+          <li><a class="nav__link" href="#downloads" data-i18n="nav.downloads">Downloads</a></li>
+          <li><a class="nav__link" href="#avisos" data-i18n="nav.safety">Avisos</a></li>
+        </ul>
+        <span class="nav__indicator" id="nav-indicator" aria-hidden="true"></span>
+      </nav>
+
+      <div class="app-bar__actions">
+        <div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="aria-label:a11y.langGroup">
+          <button class="lang-btn" type="button" data-lang="pt" aria-pressed="true" lang="pt">PT</button>
+          <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+        </div>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema claro">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn app-bar__github" href="https://github.com/SuXD-Dev/A57-Arch" target="_blank" rel="noopener" aria-label="Repositório no GitHub (abre em nova aba)" data-i18n-attr="aria-label:a11y.repoGithub">
+          <svg class="icon icon--fill" aria-hidden="true"><use href="#i-github"/></svg>
+        </a>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menu">
+          <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <nav aria-label="Seções" data-i18n-attr="aria-label:a11y.navMobile">
+        <ul class="mobile-menu__list">
+          <li><a class="mobile-menu__link" href="#o-que-e"><span class="mobile-menu__num" aria-hidden="true">01</span><span data-i18n="nav.what">O que é</span></a></li>
+          <li><a class="mobile-menu__link" href="#como-funciona"><span class="mobile-menu__num" aria-hidden="true">02</span><span data-i18n="nav.how">Como funciona</span></a></li>
+          <li><a class="mobile-menu__link" href="#requisitos"><span class="mobile-menu__num" aria-hidden="true">03</span><span data-i18n="nav.req">Requisitos</span></a></li>
+          <li><a class="mobile-menu__link" href="#instalacao"><span class="mobile-menu__num" aria-hidden="true">04</span><span data-i18n="nav.install">Instalação</span></a></li>
+          <li><a class="mobile-menu__link" href="#downloads"><span class="mobile-menu__num" aria-hidden="true">05</span><span data-i18n="nav.downloads">Downloads</span></a></li>
+          <li><a class="mobile-menu__link" href="#avisos"><span class="mobile-menu__num" aria-hidden="true">06</span><span data-i18n="nav.safety">Avisos</span></a></li>
+        </ul>
+      </nav>
+      <div class="mobile-menu__footer">
+        <a class="btn btn--filled btn--block" href="#downloads"><svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="hero.ctaDownload">Baixar v0.1.0</span></a>
+        <a class="btn btn--outlined btn--block" href="https://github.com/SuXD-Dev/A57-Arch" target="_blank" rel="noopener"><svg class="icon icon--fill" aria-hidden="true"><use href="#i-github"/></svg>GitHub<span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+
+    <!-- ============================== HERO ============================== -->
+    <section class="hero" id="top" aria-labelledby="hero-title" tabindex="-1">
+      <div class="hero__bloom" aria-hidden="true">
+        <span class="blob blob--a"></span>
+        <span class="blob blob--b"></span>
+        <span class="blob blob--c"></span>
+      </div>
+
+      <div class="container hero__inner">
+        <p class="eyebrow" data-reveal><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">OneA57 · Galaxy A57 5G (SM-A576B)</span></p>
+
+        <h1 class="hero__title" id="hero-title" data-reveal style="--reveal-i:1">
+          <span class="hero__title-main" data-i18n-html="hero.titleA">Arch Linux ARM + KDE Plasma Mobile no <span class="hl">Galaxy A57 5G</span></span>
+          <span class="hero__title-sub" data-i18n="hero.titleB">via OneOS — sem flash, sem GSI.</span>
+        </h1>
+
+        <p class="hero__lead" data-reveal style="--reveal-i:2" data-i18n-html="hero.lead">O OneA57 roda um Arch Linux ARM completo com KDE Plasma Mobile como convidado dentro do OneOS Linux, usando o kernel da One UI. Nada é gravado em partições: tudo fica em <code>/data/local/tmp</code> e a One UI continua sendo o sistema principal.</p>
+
+        <ul class="badge__wrap" aria-label="Resumo do projeto" data-i18n-attr="aria-label:a11y.badges" data-reveal style="--reveal-i:3">
+          <li class="badge badge--warning"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="hero.badgeA">v0.1.0 · experimental</span></li>
+          <li class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-smartphone"/></svg><span data-i18n="hero.badgeB">SM-A576B</span></li>
+          <li class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="hero.badgeC">One UI 9 / Android 17</span></li>
+          <li class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-shield-check"/></svg><span data-i18n="hero.badgeD">KernelSU</span></li>
+          <li class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="hero.badgeE">Apache-2.0</span></li>
+        </ul>
+
+        <div class="hero__actions" data-reveal style="--reveal-i:4">
+          <a class="btn btn--filled btn--lg" href="#downloads">
+            <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+            <span data-i18n="hero.ctaDownload">Baixar v0.1.0</span>
+          </a>
+          <a class="btn btn--tonal btn--lg" href="https://github.com/SuXD-Dev/A57-Arch" target="_blank" rel="noopener">
+            <svg class="icon icon--fill" aria-hidden="true"><use href="#i-github"/></svg>
+            <span data-i18n="hero.ctaGithub">Ver no GitHub</span>
+            <svg class="icon btn__icon--trail" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+            <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+          </a>
+        </div>
+
+        <dl class="stats" data-reveal>
+          <div class="stat">
+            <dt class="stat__value">705</dt>
+            <dd class="stat__label" data-i18n="stat1l">pacotes no rootfs Arch Linux ARM</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__value" data-i18n="stat2v">~5,1 GiB</dt>
+            <dd class="stat__label" data-i18n="stat2l">rootfs ext4 em disco (10,7 GB aparentes)</dd>
+          </div>
+          <div class="stat stat--text">
+            <dt class="stat__value">radv-xclipse + Zink</dt>
+            <dd class="stat__label" data-i18n="stat3l">Vulkan e OpenGL/EGL na Xclipse 550</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__value">1080×2340</dt>
+            <dd class="stat__label" data-i18n="stat4l">tela a 120 Hz · saída virtual via wlhost</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="container hero__media" data-reveal style="--reveal-i:2">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__frame">
+          <img class="banner banner--dark" src="site-assets/img/onea57-banner-dark-1200.webp" srcset="site-assets/img/onea57-banner-dark-1200.webp 1200w, site-assets/img/onea57-banner-dark-2400.webp 2400w" sizes="(max-width: 1280px) calc(100vw - 32px), 1200px" width="2400" height="720" alt="Banner do OneA57: à esquerda, o logotipo e o texto “Arch Linux, AxionAOSP and more — Nothing flashed. Switch from an app, come back the same way.”; à direita, dois Galaxy A57 lado a lado — um na One UI e outro com o app OneA57 — ligados por setas de ida e volta." fetchpriority="high" decoding="async" data-i18n-attr="alt:hero.bannerAlt">
+          <img class="banner banner--light" src="site-assets/img/onea57-banner-light-1200.webp" srcset="site-assets/img/onea57-banner-light-1200.webp 1200w, site-assets/img/onea57-banner-light-2400.webp 2400w" sizes="(max-width: 1280px) calc(100vw - 32px), 1200px" width="2400" height="720" alt="Banner do OneA57: à esquerda, o logotipo e o texto “Arch Linux, AxionAOSP and more — Nothing flashed. Switch from an app, come back the same way.”; à direita, dois Galaxy A57 lado a lado — um na One UI e outro com o app OneA57 — ligados por setas de ida e volta." decoding="async" data-i18n-attr="alt:hero.bannerAlt">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== O QUE É ============================== -->
+    <section class="section" id="o-que-e" aria-labelledby="oque-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__num" aria-hidden="true">01</span><span data-i18n="what.eyebrowLabel">O que é</span></p>
+          <h2 class="section-title" id="oque-title" data-i18n-html="what.title">Um Linux completo como convidado. <span class="hl">A One UI continua no comando.</span></h2>
+          <p class="section-lead" data-i18n="what.lead">O OneA57 é a família de ROMs alternativas para o Galaxy A57 5G — Arch Linux, AxionAOSP e mais. Esta primeira é um fork de bring-up do OneOS Linux que sobe Arch Linux ARM + KDE Plasma Mobile como convidado, sem tocar nas partições do aparelho.</p>
+        </header>
+
+        <div class="split split--2">
+          <article class="panel" data-reveal>
+            <header class="panel__head">
+              <span class="panel__icon panel__icon--primary" aria-hidden="true"><svg class="icon"><use href="#i-check-circle"/></svg></span>
+              <div>
+                <h3 class="panel__title" data-i18n="what.isTitle">O que é</h3>
+                <p class="panel__sub" data-i18n="what.isSub">O que o OneA57 faz no seu Galaxy A57</p>
+              </div>
+            </header>
+            <ul class="icon-list icon-list--yes">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div data-i18n-html="what.is1"><strong>Arch Linux ARM (aarch64) + KDE Plasma Mobile</strong> rodando como convidado dentro do OneOS Linux.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div data-i18n-html="what.is2"><strong>Usa o kernel da One UI.</strong> O guest não inicializa um kernel próprio.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div data-i18n-html="what.is3"><strong>Imagem ext4 direta</strong> em <code>/data/local/tmp/oneos/system.raw</code>: toda escrita fica em <code>/data/local/tmp</code>.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div data-i18n-html="what.is4"><strong>GPU Xclipse 550</strong> exposta via <code>radv-xclipse</code> (Vulkan) e Mesa <code>Zink</code> (OpenGL/EGL).</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div data-i18n-html="what.is5"><strong>A One UI continua sendo o sistema principal</strong> e pode ser retomada a qualquer momento.</div></li>
+            </ul>
+          </article>
+
+          <article class="panel" data-reveal style="--reveal-i:1">
+            <header class="panel__head">
+              <span class="panel__icon panel__icon--neutral" aria-hidden="true"><svg class="icon"><use href="#i-x-circle"/></svg></span>
+              <div>
+                <h3 class="panel__title" data-i18n="what.notTitle">O que não é</h3>
+                <p class="panel__sub" data-i18n="what.notSub">Para não haver dúvida antes de instalar</p>
+              </div>
+            </header>
+            <ul class="icon-list icon-list--no">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><div data-i18n-html="what.not1"><strong>Não é flash de ROM.</strong> Nenhuma partição é gravada.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><div data-i18n-html="what.not2"><strong>Não é GSI</strong> nem imagem de sistema Android.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><div data-i18n-html="what.not3"><strong>Não substitui nem formata a One UI.</strong> O KernelSU é preservado.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><div data-i18n-html="what.not4"><strong>Não é um sandbox de segurança.</strong> O guest roda como root (<code>u:r:ksu:s0</code>), no mesmo kernel da One UI.</div></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><div data-i18n-html="what.not5"><strong>Ainda não tem câmera</strong> e o microfone está em desenvolvimento.</div></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="statement" data-reveal>
+          <p class="statement__kicker" data-i18n="what.ruleKicker">A regra de ouro</p>
+          <p class="statement__text" data-i18n-html="what.ruleText">A One UI continua sendo o sistema principal. <span class="muted">Nada é gravado em <code>/system</code>, <code>/vendor</code> ou em qualquer partição — tudo fica em <code>/data/local/tmp</code>, e o boot e o KernelSU são preservados.</span></p>
+          <ul class="statement__chips" aria-label="Onde o OneA57 grava" data-i18n-attr="aria-label:a11y.paths">
+            <li class="path-chip path-chip--blocked"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x-circle"/></svg><code>/system</code></li>
+            <li class="path-chip path-chip--blocked"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x-circle"/></svg><code>/vendor</code></li>
+            <li class="path-chip path-chip--ok"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check-circle"/></svg><code>/data/local/tmp/oneos</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== COMO FUNCIONA ============================== -->
+    <section class="section section--band" id="como-funciona" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__num" aria-hidden="true">02</span><span data-i18n="how.eyebrowLabel">Como funciona</span></p>
+          <h2 class="section-title" id="how-title" data-i18n-html="how.title">Do toque em Iniciar até <span class="hl">voltar à One UI</span></h2>
+          <p class="section-lead" data-i18n="how.lead">Sem flash e sem um segundo kernel: o OneOS faz a transferência in-place sobre o kernel da One UI, entrega a tela ao KDE Plasma Mobile e devolve tudo para a One UI quando você quiser.</p>
+        </header>
+
+        <figure class="arch" data-reveal aria-labelledby="arch-cap">
+          <div class="arch__frame">
+            <div class="arch__head">
+              <span class="arch__badge"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"/></svg><span data-i18n="arch.device">Galaxy A57 5G</span></span>
+              <span class="arch__note" data-i18n="arch.note">Tudo dentro do mesmo kernel da One UI</span>
+            </div>
+
+            <div class="arch__flow">
+              <div class="arch-node arch-node--host">
+                <span class="arch-node__role" data-i18n="arch.hostRole">Sistema principal</span>
+                <span class="arch-node__title"><span data-i18n="arch.hostTitle">One UI 9</span></span>
+                <span class="arch-node__meta" data-i18n="arch.hostMeta">Android 17 · KernelSU (u:r:ksu:s0)</span>
+              </div>
+              <span class="arch-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
+              <div class="arch-node arch-node--os">
+                <span class="arch-node__role" data-i18n="arch.osRole">Host</span>
+                <span class="arch-node__title"><span data-i18n="arch.osTitle">OneOS</span></span>
+                <span class="arch-node__meta">oneos_switch.sh → guest_start.sh</span>
+              </div>
+              <span class="arch-arrow" aria-hidden="true"><svg class="icon"><use href="#i-arrow-right"/></svg></span>
+              <div class="arch-node arch-node--guest">
+                <span class="arch-node__role" data-i18n="arch.guestRole">Convidado</span>
+                <span class="arch-node__title"><span data-i18n="arch.guestTitle">Arch Linux ARM + KDE Plasma Mobile</span></span>
+                <span class="arch-node__meta" data-i18n="arch.guestMeta">chroot · 705 pacotes · KWin 6.8.4 virtual</span>
+              </div>
+            </div>
+
+            <ul class="arch__chips" aria-label="Caminhos do convidado" data-i18n-attr="aria-label:a11y.archChips">
+              <li class="arch-chip"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span data-i18n="arch.chip1">GPU: radv-xclipse + Zink</span></li>
+              <li class="arch-chip"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg><span data-i18n="arch.chip2">Saída: wlhost → SurfaceFlinger</span></li>
+              <li class="arch-chip"><svg class="icon" aria-hidden="true"><use href="#i-hard-drive"/></svg><span>/data/local/tmp/oneos/system.raw</span></li>
+            </ul>
+
+            <p class="arch__return">
+              <svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>
+              <span data-i18n-html="arch.ret"><strong>Voltar à One UI:</strong> segure Volume Cima + Volume Baixo por 3 s ou use Back to One UI — o <code>return_to_oneui.sh</code> encerra o guest, restaura o SurfaceFlinger e devolve a tela à One UI.</span>
+            </p>
+          </div>
+          <figcaption id="arch-cap" data-i18n="arch.caption">Diagrama do fluxo: One UI + KernelSU → OneOS → convidado Arch Linux ARM + KDE Plasma Mobile, com GPU radv-xclipse + Zink, saída via wlhost e retorno à One UI.</figcaption>
+        </figure>
+
+        <ol class="steps">
+          <li class="step" data-reveal>
+            <div class="step__body">
+              <h3 class="step__title" data-i18n="step1t">One UI + KernelSU</h3>
+              <p class="step__text" data-i18n="step1x">A One UI 9 sobre Android 17 roda normalmente no Galaxy A57 5G, com root ativo via KernelSU (domínio u:r:ksu:s0, SELinux Enforcing). É o sistema principal — e continua sendo.</p>
+            </div>
+          </li>
+          <li class="step" data-reveal style="--reveal-i:1">
+            <div class="step__body">
+              <h3 class="step__title" data-i18n="step2t">O OneOS assume a sessão</h3>
+              <p class="step__text" data-i18n="step2x">A transferência é in-place: o oneos_switch.sh para as partes da One UI que precisa substituir e inicia o guest_start.sh em um namespace compartilhado de kernel, /dev e rede.</p>
+              <p class="step__meta"><code>oneos_switch.sh</code><code>guest_start.sh</code></p>
+            </div>
+          </li>
+          <li class="step" data-reveal style="--reveal-i:2">
+            <div class="step__body">
+              <h3 class="step__title" data-i18n="step3t">Convidado Arch + Plasma Mobile</h3>
+              <p class="step__text" data-i18n="step3x">A imagem ext4 em /data/local/tmp/oneos/system.raw é montada como root do guest (chroot): Arch Linux ARM aarch64 com 705 pacotes, KWin 6.8.4 virtual com Xwayland e o shell do KDE Plasma Mobile.</p>
+              <p class="step__meta"><code>system.raw</code><code>KWin 6.8.4</code><code>chroot</code></p>
+            </div>
+          </li>
+          <li class="step" data-reveal style="--reveal-i:1">
+            <div class="step__body">
+              <h3 class="step__title" data-i18n="step4t">GPU e tela</h3>
+              <p class="step__text" data-i18n="step4x">O Xclipse 550 aparece como /dev/dri/renderD128 com o ICD Vulkan radv-xclipse; Qt, KWin e apps Xwayland usam OpenGL/EGL via Mesa Zink. O KWin renderiza em 1080×2340 fora da tela, e o caminho wlhost (KWin → PipeWire → X400Display → SurfaceFlinger) apresenta os quadros.</p>
+              <p class="step__meta"><code>radv-xclipse</code><code>Zink</code><code>wlhost</code></p>
+            </div>
+          </li>
+          <li class="step" data-reveal style="--reveal-i:2">
+            <div class="step__body">
+              <h3 class="step__title" data-i18n="step5t">De volta à One UI</h3>
+              <p class="step__text" data-i18n="step5x">Segure Volume Cima + Volume Baixo por 3 segundos ou use Back to One UI: o return_to_oneui.sh encerra o guest, restaura o SurfaceFlinger e devolve a tela à One UI. A verificação completa de ida e volta ainda está pendente.</p>
+              <p class="step__meta"><code>return_to_oneui.sh</code></p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================== REQUISITOS ============================== -->
+    <section class="section" id="requisitos" aria-labelledby="req-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__num" aria-hidden="true">03</span><span data-i18n="req.eyebrowLabel">Requisitos</span></p>
+          <h2 class="section-title" id="req-title" data-i18n-html="req.title">Antes de começar, <span class="hl">confira a lista</span></h2>
+          <p class="section-lead" data-i18n="req.lead">O OneA57 v0.1.0 foi feito para um aparelho só e depende de root. Se algo abaixo não bater com o seu Galaxy A57, não tente instalar.</p>
+        </header>
+
+        <div class="req-layout">
+          <ul class="req-list" data-reveal>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-smartphone"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req1t">Galaxy A57 5G (SM-A576B)</h3>
+                <p class="req__text" data-i18n="req1x">Somente este modelo (a57x, Exynos s5e8865, Xclipse 550). O OneA57 v0.1.0 não foi feito para outro aparelho.</p>
+              </div>
+            </li>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req2t">One UI 9 / Android 17</h3>
+                <p class="req__text" data-i18n="req2x">A base validada neste bring-up: One UI sobre Android 17 (SDK 37).</p>
+              </div>
+            </li>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-shield-check"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req3t">Root com KernelSU ativo</h3>
+                <p class="req__text" data-i18n="req3x">O OneA57 usa root para a transferência in-place. O KernelSU é preservado.</p>
+              </div>
+            </li>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req4t">Rede para baixar o runtime e a imagem</h3>
+                <p class="req__text" data-i18n="req4x">O app baixa o runtime e as partes da imagem direto do GitHub Releases. Não é preciso instalar o OneOS original: o OneOS Linux é o stack por trás do OneA57.</p>
+              </div>
+            </li>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req5t">App OneA57 (onea57.apk)</h3>
+                <p class="req__text" data-i18n="req5x">O controlador instalado a partir da release: baixa o runtime e a imagem, confere os hashes e instala em /data/local/tmp/oneos.</p>
+              </div>
+            </li>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-hard-drive"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req6t">Espaço livre suficiente</h3>
+                <p class="req__text" data-i18n="req6x">Cerca de 11 GB livres em /data/local/tmp, mais espaço para o download temporário no cache do app.</p>
+              </div>
+            </li>
+            <li class="req">
+              <span class="req__icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
+              <div>
+                <h3 class="req__title" data-i18n="req7t">Backup em dia e celular na tomada</h3>
+                <p class="req__text" data-i18n="req7x">Faça backup dos seus dados antes de testar e mantenha o aparelho carregando durante o download e a instalação.</p>
+              </div>
+            </li>
+          </ul>
+
+          <aside class="device-card" data-reveal style="--reveal-i:1" aria-labelledby="device-card-title">
+            <div class="device-card__head">
+              <span class="device-card__icon" aria-hidden="true"><svg class="icon"><use href="#i-smartphone"/></svg></span>
+              <div>
+                <h3 class="device-card__title" id="device-card-title" data-i18n="req.cardTitle">Galaxy A57 5G</h3>
+                <p class="device-card__sub" data-i18n="req.cardSub">SM-A576B · a57x · Exynos s5e8865</p>
+              </div>
+            </div>
+            <dl class="spec">
+              <div class="spec__row"><dt data-i18n="spec1k">Modelo</dt><dd>SM-A576B (a57x)</dd></div>
+              <div class="spec__row"><dt data-i18n="spec2k">Chip</dt><dd>Exynos s5e8865</dd></div>
+              <div class="spec__row"><dt data-i18n="spec3k">GPU</dt><dd>Xclipse 550 · radv-xclipse + Zink</dd></div>
+              <div class="spec__row"><dt data-i18n="spec4k">Tela</dt><dd data-i18n="spec4v">1080×2340 · 120 Hz · escala 3</dd></div>
+              <div class="spec__row"><dt data-i18n="spec5k">Sistema</dt><dd data-i18n="spec5v">One UI 9 sobre Android 17 (SDK 37)</dd></div>
+              <div class="spec__row"><dt data-i18n="spec6k">Root</dt><dd>KernelSU · u:r:ksu:s0 · SELinux Enforcing</dd></div>
+              <div class="spec__row"><dt data-i18n="spec7k">Imagem</dt><dd data-i18n="spec7v">ext4 · 10.737.418.240 bytes (~5,1 GiB em disco)</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== INSTALAÇÃO ============================== -->
+    <section class="section section--band" id="instalacao" aria-labelledby="install-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__num" aria-hidden="true">04</span><span data-i18n="install.eyebrowLabel">Instalação</span></p>
+          <h2 class="section-title" id="install-title" data-i18n-html="install.title">Do download ao primeiro boot, <span class="hl">sem PC</span></h2>
+          <p class="section-lead" data-i18n-html="install.lead">O app OneA57 baixa o runtime e as partes da imagem, confere cada SHA-256, descompacta em streaming e instala tudo em <code>/data/local/tmp/oneos/system.raw</code>. Nenhuma partição é gravada.</p>
+        </header>
+
+        <div class="install-layout">
+          <ol class="install-steps">
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins1t">Faça backup e mantenha o celular carregando</h3>
+                <p class="istep__text" data-i18n="ins1x">O OneA57 é experimental. Faça backup dos seus dados antes de qualquer coisa e mantenha o aparelho na tomada durante o processo.</p>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins2t">Baixe o onea57.apk</h3>
+                <p class="istep__text" data-i18n="ins2x">Baixe o APK direto no celular — ou todos os arquivos da release no PC, se preferir conferir os hashes antes.</p>
+                <div class="istep__extra">
+                  <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/onea57.apk" target="_blank" rel="noopener">
+                    <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                    <span data-i18n="ins2btn">Baixar onea57.apk</span>
+                    <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+                  </a>
+                </div>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins3t">Confira os SHA-256 (recomendado)</h3>
+                <p class="istep__text" data-i18n="ins3x">No PC, com o GitHub CLI instalado, rode na pasta onde quer salvar os arquivos. O comando baixa todos os arquivos da v0.1.0 — incluindo o SHA256SUMS — e confere os hashes:</p>
+                <div class="istep__extra">
+                  <div class="code-block">
+                    <div class="code-block__bar">
+                      <span class="code-block__lang"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span data-i18n="code.verifyLabel">Terminal</span></span>
+                      <button class="copy-btn copy-btn--label" type="button" data-copy-target="#code-verify" data-copied-msg="snack.codeCopied" aria-label="Copiar comandos de verificação" data-i18n-attr="aria-label:code.copyVerifyAria">
+                        <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                        <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+                        <span data-copy-label data-i18n="code.copy">Copiar</span>
+                      </button>
+                    </div>
+                    <pre id="code-verify" tabindex="0" role="region" aria-label="Comandos para baixar e verificar a release" data-i18n-attr="aria-label:code.verifyPreAria"><code>gh release download v0.1.0 --repo SuXD-Dev/A57-Arch
+sha256sum -c SHA256SUMS</code></pre>
+                  </div>
+                  <details class="details details--plain">
+                    <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span data-i18n="ins3det">Sem GitHub CLI? Baixe o SHA256SUMS com curl</span></summary>
+                    <div class="details__body">
+                      <p data-i18n="ins3detx">Baixe o SHA256SUMS e todos os arquivos listados nele para a mesma pasta; depois rode a verificação:</p>
+                      <div class="code-block">
+                        <div class="code-block__bar">
+                          <span class="code-block__lang"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span data-i18n="code.curlLabel">curl + sha256sum</span></span>
+                          <button class="copy-btn copy-btn--label" type="button" data-copy-target="#code-curl" data-copied-msg="snack.codeCopied" aria-label="Copiar comandos com curl" data-i18n-attr="aria-label:code.copyCurlAria">
+                            <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                            <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+                            <span data-copy-label data-i18n="code.copy">Copiar</span>
+                          </button>
+                        </div>
+                        <pre id="code-curl" tabindex="0" role="region" aria-label="Comandos para baixar o SHA256SUMS e verificar" data-i18n-attr="aria-label:code.curlPreAria"><code>curl -fLO https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/SHA256SUMS
+while read -r _ f; do curl -fLO "https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/$f"; done &lt; SHA256SUMS
+sha256sum -c SHA256SUMS</code></pre>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins4t">Instale o APK no Galaxy A57</h3>
+                <p class="istep__text" data-i18n="ins4x">Abra o onea57.apk no aparelho e permita instalar de fontes desconhecidas quando o Android pedir.</p>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins5t">Abra o OneA57 e conceda root</h3>
+                <p class="istep__text" data-i18n="ins5x">Quando o KernelSU pedir, autorize o acesso root para o app OneA57.</p>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins6t">Baixe a imagem pelo próprio app</h3>
+                <p class="istep__text" data-i18n-html="ins6x">Toque em <strong>Baixar imagem do Releases / URL</strong> → <strong>GitHub Releases</strong> → escolha <code>onea57-a57-plasma-mobile-v0.1.0.ext4.gz</code>. O app baixa o runtime <code>onea57-a57-stage-v0.1.0.tar.gz</code>, as duas partes e o manifesto, confere todos os SHA-256, descompacta em streaming e instala em <code>/data/local/tmp/oneos/system.raw</code>.</p>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins7t">Inicie a sessão</h3>
+                <p class="istep__text" data-i18n-html="ins7x">Toque em <strong>Iniciar</strong> (Launch). O OneOS assume a sessão e sobe o KWin + KDE Plasma Mobile na tela do A57.</p>
+              </div>
+            </li>
+            <li class="istep" data-reveal>
+              <div class="istep__body">
+                <h3 class="istep__title" data-i18n="ins8t">Volte para a One UI quando quiser</h3>
+                <p class="istep__text" data-i18n-html="ins8x">Segure <strong>Volume Cima + Volume Baixo</strong> por 3 segundos ou use <strong>Back to One UI</strong>. A verificação completa de ida e volta ainda está pendente.</p>
+              </div>
+            </li>
+          </ol>
+
+          <aside class="install-aside" aria-label="Observações da instalação" data-i18n-attr="aria-label:a11y.installAside">
+            <div class="callout callout--warning" data-reveal>
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+              <div>
+                <p class="callout__title" data-i18n="insAs1t">Antes de instalar</p>
+                <p data-i18n-html="insAs1x">Backup obrigatório. A v0.1.0 é experimental (WIP): use por sua conta e risco e leia o <a href="https://github.com/SuXD-Dev/A57-Arch/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>.</p>
+              </div>
+            </div>
+            <div class="callout callout--info" data-reveal style="--reveal-i:1">
+              <svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>
+              <div>
+                <p class="callout__title" data-i18n="insAs2t">Como voltar para a One UI</p>
+                <p data-i18n-html="insAs2x">Segure <strong>Volume Cima + Volume Baixo</strong> por 3 segundos, ou toque em <strong>Back to One UI</strong> dentro do Linux.</p>
+              </div>
+            </div>
+            <details class="details details--card" data-reveal style="--reveal-i:2">
+              <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span data-i18n="insManualSummary">Alternativa manual (sem o download pelo app)</span></summary>
+              <div class="details__body">
+                <p data-i18n="insManualText">Se o app não conseguir acessar a API de releases, baixe os arquivos num PC, confira o SHA256SUMS, remonte as partes em uma única imagem gzip e envie para o celular:</p>
+                <div class="code-block">
+                  <div class="code-block__bar">
+                    <span class="code-block__lang"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span data-i18n="code.manualLabel">Remontar + adb</span></span>
+                    <button class="copy-btn copy-btn--label" type="button" data-copy-target="#code-manual" data-copied-msg="snack.codeCopied" aria-label="Copiar comandos de remontagem" data-i18n-attr="aria-label:code.copyManualAria">
+                      <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                      <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+                      <span data-copy-label data-i18n="code.copy">Copiar</span>
+                    </button>
+                  </div>
+                  <pre id="code-manual" tabindex="0" role="region" aria-label="Comandos para remontar as partes e enviar via adb" data-i18n-attr="aria-label:code.manualPreAria"><code>cat onea57-a57-plasma-mobile-v0.1.0.ext4.gz.part-* &gt; onea57-a57-plasma-mobile-v0.1.0.ext4.gz
+adb push onea57-a57-plasma-mobile-v0.1.0.ext4.gz /sdcard/Download/</code></pre>
+                </div>
+                <p data-i18n-html="insManualAfter">No app, use <strong>Importar imagem local</strong> (tipo <code>plasma-mobile</code> e o arquivo enviado) e depois <strong>Instalar / atualizar runtime sem PC</strong> para baixar o runtime do A57.</p>
+              </div>
+            </details>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== DOWNLOADS ============================== -->
+    <section class="section" id="downloads" aria-labelledby="dl-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__num" aria-hidden="true">05</span><span data-i18n="dl.eyebrowLabel">Downloads</span></p>
+          <h2 class="section-title" id="dl-title" data-i18n-html="dl.title">Release <span class="hl">v0.1.0</span> — experimental</h2>
+          <p class="section-lead" data-i18n-html="dl.lead">Todos os arquivos ficam no GitHub Releases e cada um tem seu SHA-256. Para instalar pelo app, baixe apenas o <code>onea57.apk</code>: o resto o app resolve sozinho.</p>
+        </header>
+
+        <div class="callout callout--info dl-note" data-reveal>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+          <p data-i18n-html="dl.note"><strong>As partes <code>.part-001</code> e <code>.part-002</code> são um único arquivo:</strong> a imagem rootfs <code>.ext4.gz</code> foi dividida em dois pedaços para caber no limite de 2 GiB por arquivo do GitHub. O app baixa e junta automaticamente — se for instalar manualmente, baixe as duas para a mesma pasta.</p>
+        </div>
+
+        <div class="dl-grid">
+          <article class="dl-card" data-reveal aria-labelledby="dl-apk-name">
+            <header class="dl-card__head">
+              <span class="dl-card__icon dl-card__icon--primary" aria-hidden="true"><svg class="icon"><use href="#i-smartphone"/></svg></span>
+              <div class="dl-card__heading">
+                <p class="dl-card__kind" data-i18n="dl.apkKind">App controlador</p>
+                <h3 class="dl-card__name" id="dl-apk-name">onea57.apk</h3>
+              </div>
+            </header>
+            <p class="dl-card__desc" data-i18n-html="dl.apkDesc">App OneA57 para instalar no Galaxy A57 5G. Baixa o runtime e a imagem, confere os SHA-256 e instala em <code>/data/local/tmp/oneos</code>.</p>
+            <div class="dl-card__meta">
+              <span class="badge badge--size"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="dl.apkSize">15,04 MB</span></span>
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-i18n="dl.verified">SHA-256 verificado</span></span>
+            </div>
+            <div class="hash">
+              <div>
+                <span class="hash__label" data-i18n="dl.sumLabel">SHA-256</span>
+                <code class="hash__short" aria-hidden="true">0b66f44510cf7d8a…044aad7c</code>
+              </div>
+              <button class="icon-btn copy-btn" type="button" data-copy-target="#sha-apk" data-copied-msg="snack.shaCopied" aria-label="Copiar SHA-256 de onea57.apk" data-i18n-attr="aria-label:dl.copyApk">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+              </button>
+            </div>
+            <details class="details">
+              <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="when-closed" data-i18n="dl.seeHash">Ver SHA-256 completo</span><span class="when-open" data-i18n="dl.hideHash">Ocultar SHA-256</span></summary>
+              <div class="details__body"><code class="hash-full" id="sha-apk">0b66f44510cf7d8ad41231526e43b2dcc4407c77221012e89a3fb024044aad7c</code></div>
+            </details>
+            <div class="dl-card__actions">
+              <a class="btn btn--filled" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/onea57.apk" target="_blank" rel="noopener">
+                <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                <span data-i18n="dl.apkBtn">Baixar APK</span>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card" data-reveal style="--reveal-i:1" aria-labelledby="dl-stage-name">
+            <header class="dl-card__head">
+              <span class="dl-card__icon dl-card__icon--secondary" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span>
+              <div class="dl-card__heading">
+                <p class="dl-card__kind" data-i18n="dl.stageKind">Runtime do A57</p>
+                <h3 class="dl-card__name" id="dl-stage-name">onea57-a57-stage-v0.1.0.tar.gz</h3>
+              </div>
+            </header>
+            <p class="dl-card__desc" data-i18n="dl.stageDesc">Runtime sem PC para o a57: scripts, binários, display, GPU e grupos de hardware (~20 MB descompactado). O app instala sozinho.</p>
+            <div class="dl-card__meta">
+              <span class="badge badge--size"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="dl.stageSize">7,00 MB</span></span>
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check-circle"/></svg><span data-i18n="dl.verified">SHA-256 verificado</span></span>
+            </div>
+            <div class="hash">
+              <div>
+                <span class="hash__label" data-i18n="dl.sumLabel">SHA-256</span>
+                <code class="hash__short" aria-hidden="true">f2f5014918dbdab9…0158b01b</code>
+              </div>
+              <button class="icon-btn copy-btn" type="button" data-copy-target="#sha-stage" data-copied-msg="snack.shaCopied" aria-label="Copiar SHA-256 do runtime" data-i18n-attr="aria-label:dl.copyStage">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+              </button>
+            </div>
+            <details class="details">
+              <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="when-closed" data-i18n="dl.seeHash">Ver SHA-256 completo</span><span class="when-open" data-i18n="dl.hideHash">Ocultar SHA-256</span></summary>
+              <div class="details__body"><code class="hash-full" id="sha-stage">f2f5014918dbdab97c50b1dbb41219262576d42f53f372d03c4dacdb0158b01b</code></div>
+            </details>
+            <div class="dl-card__actions">
+              <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/onea57-a57-stage-v0.1.0.tar.gz" target="_blank" rel="noopener">
+                <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                <span data-i18n="dl.stageBtn">Baixar runtime</span>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card" data-reveal aria-labelledby="dl-p1-name">
+            <header class="dl-card__head">
+              <span class="dl-card__icon dl-card__icon--tertiary" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+              <div class="dl-card__heading">
+                <p class="dl-card__kind" data-i18n="dl.p1Kind">Imagem rootfs · parte 1 de 2</p>
+                <h3 class="dl-card__name" id="dl-p1-name">onea57-a57-plasma-mobile-v0.1.0.ext4.gz.part-001</h3>
+              </div>
+            </header>
+            <p class="dl-card__desc" data-i18n="dl.p1Desc">Primeira parte da imagem ext4 (Arch Linux ARM + KDE Plasma Mobile) comprimida em gzip. As duas partes compõem a imagem juntas.</p>
+            <div class="dl-card__meta">
+              <span class="badge badge--size"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="dl.p1Size">1,07 GB</span></span>
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="dl.partBadge">parte 1 de 2</span></span>
+            </div>
+            <div class="hash">
+              <div>
+                <span class="hash__label" data-i18n="dl.sumLabel">SHA-256</span>
+                <code class="hash__short" aria-hidden="true">da4e2af02065e9be…8569dd8b</code>
+              </div>
+              <button class="icon-btn copy-btn" type="button" data-copy-target="#sha-p1" data-copied-msg="snack.shaCopied" aria-label="Copiar SHA-256 da parte 1" data-i18n-attr="aria-label:dl.copyP1">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+              </button>
+            </div>
+            <details class="details">
+              <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="when-closed" data-i18n="dl.seeHash">Ver SHA-256 completo</span><span class="when-open" data-i18n="dl.hideHash">Ocultar SHA-256</span></summary>
+              <div class="details__body"><code class="hash-full" id="sha-p1">da4e2af02065e9bee91b27ae4897feeb3b1249ef95d4de13764a7a918569dd8b</code></div>
+            </details>
+            <div class="dl-card__actions">
+              <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/onea57-a57-plasma-mobile-v0.1.0.ext4.gz.part-001" target="_blank" rel="noopener">
+                <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                <span data-i18n="dl.p1Btn">Baixar parte 1</span>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card" data-reveal style="--reveal-i:1" aria-labelledby="dl-p2-name">
+            <header class="dl-card__head">
+              <span class="dl-card__icon dl-card__icon--tertiary" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span>
+              <div class="dl-card__heading">
+                <p class="dl-card__kind" data-i18n="dl.p2Kind">Imagem rootfs · parte 2 de 2</p>
+                <h3 class="dl-card__name" id="dl-p2-name">onea57-a57-plasma-mobile-v0.1.0.ext4.gz.part-002</h3>
+              </div>
+            </header>
+            <p class="dl-card__desc" data-i18n="dl.p2Desc">Segunda e última parte da mesma imagem gzip. Baixe as duas partes para a mesma pasta — sozinha, nenhuma delas forma a imagem.</p>
+            <div class="dl-card__meta">
+              <span class="badge badge--size"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="dl.p2Size">584,27 MB</span></span>
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="dl.part2Badge">parte 2 de 2</span></span>
+            </div>
+            <div class="hash">
+              <div>
+                <span class="hash__label" data-i18n="dl.sumLabel">SHA-256</span>
+                <code class="hash__short" aria-hidden="true">3f9901244eacef06…74c621fb</code>
+              </div>
+              <button class="icon-btn copy-btn" type="button" data-copy-target="#sha-p2" data-copied-msg="snack.shaCopied" aria-label="Copiar SHA-256 da parte 2" data-i18n-attr="aria-label:dl.copyP2">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+              </button>
+            </div>
+            <details class="details">
+              <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="when-closed" data-i18n="dl.seeHash">Ver SHA-256 completo</span><span class="when-open" data-i18n="dl.hideHash">Ocultar SHA-256</span></summary>
+              <div class="details__body"><code class="hash-full" id="sha-p2">3f9901244eacef06394b04fa21f95da4499ea1579588ac131f31a18974c621fb</code></div>
+            </details>
+            <div class="dl-card__actions">
+              <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/onea57-a57-plasma-mobile-v0.1.0.ext4.gz.part-002" target="_blank" rel="noopener">
+                <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                <span data-i18n="dl.p2Btn">Baixar parte 2</span>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card" data-reveal aria-labelledby="dl-mf-name">
+            <header class="dl-card__head">
+              <span class="dl-card__icon dl-card__icon--neutral" aria-hidden="true"><svg class="icon"><use href="#i-file-text"/></svg></span>
+              <div class="dl-card__heading">
+                <p class="dl-card__kind" data-i18n="dl.mfKind">Manifesto</p>
+                <h3 class="dl-card__name" id="dl-mf-name">onea57-a57-plasma-mobile-v0.1.0.manifest.json</h3>
+              </div>
+            </header>
+            <p class="dl-card__desc" data-i18n="dl.mfDesc">Ordem das partes, tamanho e SHA-256 de cada parte e da imagem final descompactada (10.737.418.240 bytes).</p>
+            <div class="dl-card__meta">
+              <span class="badge badge--size"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="dl.mfSize">859 B</span></span>
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-file-text"/></svg><span>JSON</span></span>
+            </div>
+            <div class="hash">
+              <div>
+                <span class="hash__label" data-i18n="dl.sumLabel">SHA-256</span>
+                <code class="hash__short" aria-hidden="true">76e12905c27e0829…2d2853c4</code>
+              </div>
+              <button class="icon-btn copy-btn" type="button" data-copy-target="#sha-mf" data-copied-msg="snack.shaCopied" aria-label="Copiar SHA-256 do manifesto" data-i18n-attr="aria-label:dl.copyMf">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>
+              </button>
+            </div>
+            <details class="details">
+              <summary><svg class="icon details__chev" aria-hidden="true"><use href="#i-chevron-down"/></svg><span class="when-closed" data-i18n="dl.seeHash">Ver SHA-256 completo</span><span class="when-open" data-i18n="dl.hideHash">Ocultar SHA-256</span></summary>
+              <div class="details__body"><code class="hash-full" id="sha-mf">76e12905c27e0829232e39496447a63911eb02c740386bf089afe3a72d2853c4</code></div>
+            </details>
+            <div class="dl-card__actions">
+              <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/onea57-a57-plasma-mobile-v0.1.0.manifest.json" target="_blank" rel="noopener">
+                <svg class="icon btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                <span data-i18n="dl.mfBtn">Baixar manifesto</span>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="dl-card dl-card--release" data-reveal style="--reveal-i:1" aria-labelledby="dl-rel-name">
+            <header class="dl-card__head">
+              <span class="dl-card__icon dl-card__icon--neutral" aria-hidden="true"><svg class="icon icon--fill"><use href="#i-github"/></svg></span>
+              <div class="dl-card__heading">
+                <p class="dl-card__kind" data-i18n="dl.relKind">GitHub Releases</p>
+                <h3 class="dl-card__name dl-card__name--sans" id="dl-rel-name">OneA57 v0.1.0</h3>
+              </div>
+            </header>
+            <p class="dl-card__desc" data-i18n-html="dl.relDesc">Página da release com todos os arquivos, as notas da versão e o <code>SHA256SUMS</code> com os checksums de tudo.</p>
+            <div class="dl-card__meta">
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n="dl.relBadge">pré-release · experimental</span></span>
+              <span class="badge"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-hash"/></svg><span>SHA256SUMS</span></span>
+            </div>
+            <div class="dl-card__actions">
+              <div class="btn-group">
+                <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch/releases/tag/v0.1.0" target="_blank" rel="noopener">
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-external"/></svg>
+                  <span data-i18n="dl.relBtn">Ver release no GitHub</span>
+                  <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+                </a>
+                <a class="btn btn--outlined" href="https://github.com/SuXD-Dev/A57-Arch/releases/download/v0.1.0/SHA256SUMS" target="_blank" rel="noopener">
+                  <svg class="icon icon--sm btn__icon--lead" aria-hidden="true"><use href="#i-download"/></svg>
+                  <span>SHA256SUMS</span>
+                  <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+                </a>
+              </div>
+              <a class="btn btn--text" href="https://github.com/SuXD-Dev/A57-Arch/releases" target="_blank" rel="noopener">
+                <span data-i18n="dl.allBtn">Todas as releases</span>
+                <svg class="icon icon--sm btn__icon--trail" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== AVISOS ============================== -->
+    <section class="section" id="avisos" aria-labelledby="safety-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__num" aria-hidden="true">06</span><span data-i18n="safety.eyebrowLabel">Segurança e avisos</span></p>
+          <h2 class="section-title" id="safety-title" data-i18n-html="safety.title">Leia antes de <span class="hl">habilitar qualquer coisa</span></h2>
+          <p class="section-lead" data-i18n="safety.lead">O OneA57 é experimental e poderoso. Estes avisos fazem parte do projeto — leve-os a sério antes de instalar ou de mudar qualquer configuração.</p>
+        </header>
+
+        <div class="safety">
+          <div class="callout callout--warning callout--lg" data-reveal role="note">
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+            <div>
+              <p class="callout__title" data-i18n="safety.warnTitle">Leia antes de instalar</p>
+              <ul class="warn-list">
+                <li><svg class="icon" aria-hidden="true"><use href="#i-hard-drive"/></svg><span data-i18n-html="safety.w1"><strong>Backup obrigatório.</strong> Faça backup dos seus dados antes de testar o OneA57.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-i18n-html="safety.w2"><strong>Software experimental (WIP).</strong> A v0.1.0 é um bring-up: recursos podem falhar e há risco de perda de dados.</span></li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span data-i18n-html="safety.w3"><strong>Sem afiliação.</strong> O OneA57 é um projeto brasileiro independente, não afiliado à Samsung, ao Arch Linux, ao KDE/Plasma nem ao OneOS.</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="safety-grid">
+            <article class="info-card" data-reveal>
+              <div class="info-card__head">
+                <span class="info-card__icon" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+                <h3 data-i18n="safety.c1t">O guest é confiável, não um sandbox</h3>
+              </div>
+              <p data-i18n-html="safety.c1x">A sessão roda no domínio <code>u:r:ksu:s0</code>, no mesmo kernel e namespace de PID da One UI. Não rode software não confiável, AppImages/Flatpaks desconhecidos ou arquivos <code>.desktop</code> arbitrários esperando isolamento.</p>
+              <a class="text-link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/SECURITY.md" target="_blank" rel="noopener">
+                <span data-i18n="safety.c1link">Ler o SECURITY.md</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+              </a>
+            </article>
+
+            <article class="info-card" data-reveal style="--reveal-i:1">
+              <div class="info-card__head">
+                <span class="info-card__icon" aria-hidden="true"><svg class="icon"><use href="#i-hard-drive"/></svg></span>
+                <h3 data-i18n="safety.c2t">Armazenamento da One UI: somente leitura por padrão</h3>
+              </div>
+              <p data-i18n-html="safety.c2x">O armazenamento interno da One UI é montado somente leitura em <code>/mnt/oneui</code> (<code>ONEOS_SHARE=ro</code>). É uma trava contra acidentes, não uma fronteira de segurança: root dentro do chroot consegue remontar como leitura/escrita. Só habilite escrita se entender o risco.</p>
+            </article>
+
+            <article class="info-card" data-reveal>
+              <div class="info-card__head">
+                <span class="info-card__icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"/></svg></span>
+                <h3 data-i18n="safety.c3t">Partições, boot e KernelSU preservados</h3>
+              </div>
+              <p data-i18n-html="safety.c3x">Nada é gravado em <code>/system</code>, <code>/vendor</code> ou em qualquer partição, e as imagens de boot do Android não são modificadas. O bootloader e o KernelSU ficam como estão; toda escrita fica em <code>/data/local/tmp/oneos</code>.</p>
+            </article>
+
+            <article class="info-card" data-reveal style="--reveal-i:1">
+              <div class="info-card__head">
+                <span class="info-card__icon" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
+                <h3 data-i18n="safety.c4t">Limitações conhecidas da v0.1.0</h3>
+              </div>
+              <p data-i18n="safety.c4x">Câmera fora por enquanto; microfone ainda em desenvolvimento (RMS zero e loops de reconexão); integração celular não verificada; convergência Docked/Desktop desativada; retorno à One UI com verificação de ida e volta pendente.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== RODAPÉ ============================== -->
+  <footer class="footer" id="creditos" aria-labelledby="footer-title">
+    <div class="container">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a class="brand" href="#top">
+            <svg class="brand__mark" aria-hidden="true" focusable="false"><use href="#i-logo"/></svg>
+            <span class="brand__name">OneA57</span>
+          </a>
+          <p class="footer__tagline" data-i18n="footer.tagline">Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G via OneOS — sem flash, sem GSI. Projeto experimental e independente.</p>
+          <div class="btn-group" role="group" aria-label="Links do projeto" data-i18n-attr="aria-label:a11y.footerLinks">
+            <a class="btn btn--tonal" href="https://github.com/SuXD-Dev/A57-Arch" target="_blank" rel="noopener">
+              <svg class="icon icon--fill" aria-hidden="true"><use href="#i-github"/></svg>
+              <span data-i18n="footer.linkRepo">Repositório</span>
+              <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+            </a>
+            <a class="btn btn--outlined" href="https://github.com/SuXD-Dev/A57-Arch/issues" target="_blank" rel="noopener">
+              <span data-i18n="footer.linkIssues">Issues</span>
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+              <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
+            </a>
+          </div>
+        </div>
+
+        <nav class="footer__col" aria-labelledby="footer-title-project">
+          <h2 class="footer__title" id="footer-title-project" data-i18n="footer.colProject">Projeto</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/releases" target="_blank" rel="noopener"><span data-i18n="footer.linkReleases">Releases</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/releases/tag/v0.1.0" target="_blank" rel="noopener"><span data-i18n="footer.linkNotes">Notas da v0.1.0</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/changelog.md" target="_blank" rel="noopener"><span data-i18n="footer.linkChangelog">Changelog</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/docs/RELEASES.pt-BR.md" target="_blank" rel="noopener"><span data-i18n="footer.linkRelGuide">Guia de releases</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/LICENSE" target="_blank" rel="noopener"><span data-i18n="footer.linkLicense">Licença Apache-2.0</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/SECURITY.md" target="_blank" rel="noopener"><span>SECURITY.md</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer__col" aria-labelledby="footer-title-docs">
+          <h2 class="footer__title" id="footer-title-docs" data-i18n="footer.colDocs">Documentação</h2>
+          <ul class="footer__links">
+            <li><a class="footer__link footer__link--lang" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/docs/README.pt-BR.md" target="_blank" rel="noopener" lang="pt-BR"><span>Português (Brasil)</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/docs/README.md" target="_blank" rel="noopener" lang="en"><span>English</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/docs/README.es.md" target="_blank" rel="noopener" lang="es"><span>Español</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/docs/README.zh-CN.md" target="_blank" rel="noopener" lang="zh-CN"><span>简体中文</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/docs/README.ru.md" target="_blank" rel="noopener" lang="ru"><span>Русский</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+            <li><a class="footer__link" href="https://github.com/SuXD-Dev/A57-Arch/blob/main/CREDITS.md" target="_blank" rel="noopener"><span>CREDITS.md</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
+          </ul>
+        </nav>
+
+        <div class="footer__col">
+          <h2 class="footer__title" data-i18n="footer.colCredits">Créditos</h2>
+          <ul class="footer__links">
+            <li class="credit"><a class="credit__name" href="https://github.com/fahadalijaved/OneOS" target="_blank" rel="noopener">OneOS · Fahad Ali Javed<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr1">OneOS original, base upstream do OneOS Linux</span></li>
+            <li class="credit"><a class="credit__name" href="https://github.com/crisazas/OneOS" target="_blank" rel="noopener">crisazas/OneOS<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr2">OneOS Linux, base do fork e do stack de exibição</span></li>
+            <li class="credit"><a class="credit__name" href="https://archlinuxarm.org/" target="_blank" rel="noopener">Arch Linux ARM<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr3">rootfs aarch64 e pacotes</span></li>
+            <li class="credit"><a class="credit__name" href="https://plasma-mobile.org/" target="_blank" rel="noopener">KDE Plasma Mobile<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr4">shell móvel, KWin e apps</span></li>
+            <li class="credit"><a class="credit__name" href="https://github.com/JimVulkan/radv-xclipse" target="_blank" rel="noopener">JimVulkan/radv-xclipse<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr5">RADV Vulkan para GPUs Samsung Xclipse</span></li>
+            <li class="credit"><a class="credit__name" href="https://www.mesa3d.org/" target="_blank" rel="noopener">Mesa · Zink<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr6">OpenGL/EGL sobre Vulkan</span></li>
+            <li class="credit"><a class="credit__name" href="https://github.com/WeWaffles/OneLineage" target="_blank" rel="noopener">WeWaffles · OneLineage<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a><span class="credit__role" data-i18n="cr7">base do hot-switch de container do OneOS</span></li>
+            <li class="credit"><span class="credit__name">DirtyFrag</span><span class="credit__role" data-i18n="cr8">repositório original A57-Arch</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p><span data-i18n="footer.rights">© 2026 OneA57 · Licenciado sob Apache-2.0</span></p>
+        <p data-i18n="footer.disclaimer">Projeto independente, sem afiliação com Samsung, Google, Arch Linux, KDE ou OneOS. Marcas pertencem aos seus donos.</p>
+      </div>
+    </div>
+  </footer>
+
+  <button class="fab" id="fab-top" type="button" aria-label="Voltar ao topo" data-i18n-attr="aria-label:a11y.backTop">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+    <span id="snackbar-text"></span>
+  </div>
+
+  <script src="site-assets/app.js" defer></script>
+</body>
+</html>

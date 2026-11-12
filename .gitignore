@@ -40,3 +40,6 @@ linux/services/camera/stage/x400-camtest
 linux/services/camera/probe/camprobe
 linux/services/camera/probe/camprobe.out
 linux/services/camera/probe/fakesvc
+
+# Artefatos locais de release (~10 GB): nunca versionar.
+dist/
