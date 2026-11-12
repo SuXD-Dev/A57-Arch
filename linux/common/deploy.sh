@@ -77,11 +77,22 @@ ONEOS_NEED_SYNCFD_SHIM=1"
         BINS="$ROOT/out/arch/bins"
         VIRTIO_SO=""   # Arch mesa-x400 builds patched libvulkan_virtio.so directly inside the image
         USE_MESA25=0
-        DISTRO_ENV="ONEOS_DISTRO=arch
+        if [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+            # Arch on A57 runs KDE Plasma Mobile on radv-xclipse + Zink
+            DISTRO_ENV="ONEOS_DISTRO=arch
+ONEOS_DE=kde
+ONEOS_PLASMA_MOBILE=1
 ONEOS_LIBDIR=/usr/lib
-ONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.aarch64.json
+ONEOS_VULKAN_ICD=${GPU_VK_ICD:-/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json}
+ONEOS_MAXFR=120
+ONEOS_NEED_SYNCFD_SHIM=0"
+        else
+            DISTRO_ENV="ONEOS_DISTRO=arch
+ONEOS_LIBDIR=/usr/lib
+ONEOS_VULKAN_ICD=${GPU_VK_ICD:-/usr/share/vulkan/icd.d/virtio_icd.aarch64.json}
 ONEOS_MAXFR=90
 ONEOS_NEED_SYNCFD_SHIM=0"
+        fi
         ;;
     omarchy)
         IMG="$ROOT/out/omarchy-rootfs.erofs"; [ -f "$IMG" ] || IMG="$ROOT/out/omarchy-rootfs.ext4"
@@ -109,8 +120,9 @@ ONEOS_NEED_SYNCFD_SHIM=0"
     *) echo "unknown distro: $DISTRO" >&2; exit 2 ;;
 esac
 
-# radv-xclipse backend: tell the session which ICD to use (GPU_VK_ICD comes from device.env)
-if [ "${GPU_BACKEND:-}" = radv-xclipse ] && [ -n "${GPU_VK_ICD:-}" ]; then
+# radv-xclipse backend: tell the session which ICD to use (GPU_VK_ICD comes from device.env).
+# Arch already embeds it in the branch above.
+if [ "${GPU_BACKEND:-}" = radv-xclipse ] && [ -n "${GPU_VK_ICD:-}" ] && [ "$DISTRO" != arch ]; then
     DISTRO_ENV="$DISTRO_ENV
 ONEOS_VULKAN_ICD=$GPU_VK_ICD"
 fi
@@ -372,6 +384,10 @@ for gn in ${ONEOS_GROUPS:-audio camera input radio sensors shortcuts user}; do
             [ -f "$BINS/x400-pwbridge" ] && cp -f "$BINS/x400-pwbridge" "$gt/"
             hb=$(find_host_bin x400-audiod "$ROOT/linux/services/audio/out-android/x400-audiod" "$ROOT/linux/services/audio/x400-audiod.c")
             cp -f "$hb" "$gt/"
+            # x400-setvol sets STREAM_MUSIC range/index for audioserver (host.sh expects it in the audio group dir)
+            if [ ! -f "$gt/x400-setvol" ] && [ -f "$ROOT/linux/services/audio/out-android/x400-setvol" ]; then
+                cp -f "$ROOT/linux/services/audio/out-android/x400-setvol" "$gt/"
+            fi
             ;;
         camera)
             for cb_spec in \

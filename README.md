@@ -43,9 +43,9 @@ More documents:
 | Device profile | `devices/a57/device.env` — wlhost, `radv-xclipse`, 1080x2340@120, scale 3 |
 | Rootfs | Arch Linux ARM + KDE Plasma Mobile, built natively on the phone; 705 packages, 10 GB ext4 image |
 | GPU | `radv-xclipse` v1.9.5 (Mesa 27.0.0-devel) Vulkan + Zink OpenGL/EGL on Xclipse 550 |
-| Session | KWin 6.8.4 virtual + Xwayland, Plasma Mobile shell, D-Bus/systemd/user, `oneos-privd` |
-| Display output | Work in progress — black screen due to a 2112x1320 vs 1080x2340 stream/mode mismatch (`vkAllocateMemory -13`) |
-| Hardware groups | `input`, `shortcuts`, `user`, `sensors`; audio/camera/radio not yet |
+| Session | KWin 6.8.4 virtual + Xwayland, KDE Plasma Mobile shell (`plasma-mobile-envmanager`, `plasmashell -p org.kde.plasma.mobileshell`), D-Bus/systemd/user, `oneos-privd`; Phosh removed; Docked/Desktop convergence disabled |
+| Display output | Working — wlhost shared-memory frames (`ONEOS_FRAMES=copy`, `X400_NOFD=1`) present the `1080x2340` virtual output through SurfaceFlinger |
+| Hardware groups | `audio`, `input`, `shortcuts`, `radio`, `user`, `sensors`. Speaker playback working (`x400-audiod` + `x400-pwbridge` + `audioserver`); microphone still WIP; camera excluded for now |
 | Return to One UI | `return_to_oneui.sh` or Volume Up + Volume Down for 3 s (round-trip verification pending) |
 
 Built on **[crisazas/OneOS](https://github.com/crisazas/OneOS)**, with thanks to **DirtyFrag** for starting `A57-Arch` and to the upstream OneOS / radv-xclipse / KDE / Arch Linux ARM projects. See [CREDITS.md](CREDITS.md).

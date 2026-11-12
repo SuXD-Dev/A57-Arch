@@ -25,22 +25,25 @@
 | **设备配置** | 完成。`devices/a57/device.env`、`devices/a57/HARDWARE.md`；`sh linux/common/check-device.sh --all` 通过。 |
 | **Rootfs** | 完成。Arch Linux ARM + KDE Plasma Mobile 在**手机本机**（设备内 chroot，无 QEMU）原生构建，共 705 个软件包；`system.raw` 为 10,737,418,240 字节（磁盘占用约 5.1 GiB），SHA-256 为 `628f16f6ee148922af91fe8fa09bbfe52323f5964c293b10b52834a4c7c32f0d`。 |
 | **GPU** | 正常。`radv-xclipse` v1.9.5（Mesa 27.0.0-devel，commit `1fb017b`）安装为 `/usr/lib/xclipse/libvulkan_radeon.so`，ICD 为 `radeon_xclipse_icd.aarch64.json`，打开 `/dev/dri/renderD128`。`vulkaninfo` 显示 `AMD Radeon Graphics (RADV TRITON)`（vendor `0x144d`，device `0x3300100`）。通过 Mesa Zink 提供 OpenGL/EGL：EGL 1.5、GL 4.6、GLES 3.2。 |
-| **会话启动** | 可运行到显示阶段。KWin 6.8.4（`--virtual --xwayland`）、Plasma Mobile shell、Plasma 键盘、PipeWire/WirePlumber、D-Bus、`systemd --user` 和 `oneos-privd` 均能启动；输出模式设为 `1080x2340@119.94`，虚拟缩放 `3`（逻辑分辨率 `360x780`）。 |
-| **显示输出** | **开发中 —— 黑屏。** 投屏流协商为 `2112x1320` 的 dma-buf 帧，而当前激活模式为 `1080x2340`，`X400Display` 导入失败（`vkAllocateMemory = -13` / `VK_ERROR_UNKNOWN`）。见[已知限制](#已知限制--开发中)。 |
+| **会话启动** | 正常工作。KWin 6.8.4（`--virtual --xwayland`）、KDE Plasma Mobile shell（`plasmashell -p org.kde.plasma.mobileshell`）、Plasma 键盘、PipeWire/WirePlumber、D-Bus、`systemd --user` 和 `oneos-privd` 均在运行；输出模式为 `1080x2340@119.94`，虚拟缩放 `3`（逻辑分辨率 `360x780`）。已移除 Phosh/Phoc/squeekboard；Docked/Desktop 融合已禁用（`convergenceModeEnabled=false`，已移除 `org.kde.plasma.quicksetting.docked`）。 |
+| **显示输出** | 正常工作。wlhost 路径使用共享内存帧（`ONEOS_FRAMES=copy`、`X400_NOFD=1`），避免了之前的 `vkAllocateMemory -13` swapchain 失败，并通过 SurfaceFlinger 呈现 KWin 虚拟输出。 |
 | **返回 One UI** | 返回路径已就绪（`return_to_oneui.sh`，以及同时按住音量上 + 音量下 3 秒）；完整往返验证尚待进行。 |
-| **硬件组** | `input`、`shortcuts`、`user`、`sensors`。`audio`、`camera`、`radio` **尚未**启用（面向 S25 的守护进程与 Exynos 平台不匹配）。 |
+| **硬件组** | `audio`、`input`、`shortcuts`、`radio`、`user`、`sensors`。扬声器播放已实际可用（`x400-audiod` + `x400-pwbridge` + `audioserver` + `x400-setvol`）；麦克风路径仍在开发中（RMS 为零 / 反复重连）。`camera` 暂时排除在外。 |
 
 ### 目前已可用的功能
 
 - Rootfs 构建、打包和部署到 `/data/local/tmp/oneos`（不写入 `/data/local/tmp` 之外的任何位置）。
 - 通过 `radv-xclipse` 和 Zink 在 Xclipse 550 上实现完整的 Vulkan + OpenGL/EGL，并已在 chroot 内验证。
-- OneOS 会话接管：`oneos_switch.sh` 完成预检（`=== TAKEOVER LAUNCHED SUCCESSFULLY ===`），启动 `guest_start.sh`，挂载 Arch rootfs，并启动 KWin + Plasma Mobile。
+- OneOS 会话接管：`oneos_switch.sh` 完成预检（`=== TAKEOVER LAUNCHED SUCCESSFULLY ===`），启动 `guest_start.sh`，挂载 Arch rootfs，并启动 KWin + KDE Plasma Mobile。
+- 通过 wlhost 共享内存帧（`ONEOS_FRAMES=copy`、`X400_NOFD=1`）输出显示：`1080x2340` 的 KWin 虚拟输出通过 SurfaceFlinger 呈现，KDE Plasma Mobile 实时渲染。
+- 扬声器音频播放：`x400-audiod`（Android，AAudio）+ `x400-pwbridge`（guest）+ `audioserver`，由 `x400-setvol` 应用 STREAM_MUSIC 的 range/index。
 - Xwayland 由 KWin 提供（`--xwayland`），而非独立的 X 服务器。
 
 ### 已知限制 / 开发中
 
-- **首次启动会话时黑屏。** KWin 的虚拟输出报告激活模式为 `1080x2340@119.94`，但 PipeWire 投屏流协商为 `2112x1320`（BGRA 线性 dma-buf）。显示辅助程序（`linux/display/jni.c`）尝试将每一帧导入 `2340x1080` 的 swapchain，结果失败：`vkAllocateMemory(vk.dev, &mai, NULL, &fb->mem) = -13`。由于 dma-buf 帧没有 CPU 回退路径，因此什么也显示不出来。修复流尺寸/模式不匹配是下一步工作。
-- **暂不支持蜂窝/射频、摄像头和音频集成。** 目前仅部署通用组 `input`、`shortcuts`、`user`、`sensors`。
+- **麦克风路径。** 扬声器播放可用，但麦克风仍表现为 RMS 为零并反复重连。
+- **暂不支持摄像头。** `camera` 组暂时排除，本 v1 镜像也跳过 `mobile-config-firefox`（`radio` 组已部署，但蜂窝集成尚未验证）。
+- **Docked/Desktop 融合** 在 `plasmamobilerc` 中有意禁用（仅手机模式）。
 - **不使用 libhybris。** 厂商 Android GPU 二进制保持原样且未被使用。
 - **不支持 S Pen**（`HAS_PEN=0`）。
 - **本 v1 镜像跳过 `mobile-config-firefox`。**
@@ -75,7 +78,7 @@
 1. **不刷写。** rootfs 是位于 `/data/local/tmp/oneos/system.raw` 的直接读写 ext4 镜像。不会写入 `/system`、`/vendor` 或任何分区。
 2. **原地交接。** `oneos_switch.sh` 停止需要替换的 One UI 组件，并在共享内核/`/dev`/网络命名空间中启动 `guest_start.sh`，将 Arch rootfs 挂载为客户机根目录（chroot）。实际由 One UI 的内核完成工作；客户机不启动自己的内核。
 3. **图形。** 客户机通过 `/dev/dri/renderD128` 和 glibc 版 `radv-xclipse` Vulkan ICD 使用 Xclipse 550。Qt/KWin/Plasma Mobile 及 Xwayland 应用通过 Mesa 的 Zink Gallium 驱动在该 Vulkan ICD 之上使用 OpenGL/EGL；原生 Vulkan 应用直接使用 RADV。
-4. **显示路径（`wlhost`）。** KWin 以 `--virtual --xwayland` 在 `1080x2340` 下运行并离屏渲染。`capture` 通过 KWin 的 screencast 协议请求 PipeWire 流，并通过 socket 将 dma-buf 帧描述符传给 Android 侧的 `X400Display` 辅助程序（`app_process` + `libx400display.so`），由它合成到 One UI 之上的 SurfaceFlinger 图层。当前的流/模式不匹配就是尚未解决的显示问题。
+4. **显示路径（`wlhost`）。** KWin 以 `--virtual --xwayland` 在 `1080x2340` 下运行并离屏渲染。`capture` 通过 KWin 的 screencast 协议请求 PipeWire 流，并通过 socket 将共享内存帧（`ONEOS_FRAMES=copy`、`X400_NOFD=1`）传给 Android 侧的 `X400Display` 辅助程序（`app_process` + `libx400display.so`），由它合成到 One UI 之上的 SurfaceFlinger 图层。
 5. **返回 One UI。** `return_to_oneui.sh`（或同时按住**音量上 + 音量下** 3 秒）会停止客户机会话、恢复 SurfaceFlinger，并把显示交还给 One UI。
 
 ---

@@ -43,6 +43,34 @@ if { [ -e /tmp/x400-plasma-mobile ] || [ "${ONEOS_PLASMA_MOBILE:-0}" = 1 ]; } &&
   export QT_QUICK_CONTROLS_STYLE=org.kde.breeze QT_QUICK_CONTROLS_MOBILE=true QT_ENABLE_GLYPH_CACHE_WORKAROUND=1 PLASMA_INTEGRATION_USE_PORTAL=1 \
          PLASMA_PLATFORM=phone:handset QT_QPA_PLATFORMTHEME=KDE PLASMA_DEFAULT_SHELL=org.kde.plasma.mobileshell XDG_CONFIG_DIRS=$UH/.config/plasma-mobile:/etc/xdg
   mkdir -p "$UH/.config/plasma-mobile" && chown "$U:$U" "$UH/.config/plasma-mobile"
+
+  # Phone UI always: keep Docked/Desktop convergence off and hide the Docked quick setting.
+  # Runs before plasma-mobile-envmanager so it generates phone (non-convergent) kwinrc defaults.
+  mkdir -p "$UH/.config"
+  python3 - "$UH/.config/plasmamobilerc" <<'PMRC' 2>/dev/null || true
+import configparser, os, sys
+path = sys.argv[1]
+cp = configparser.RawConfigParser()
+cp.optionxform = str
+if os.path.isfile(path):
+    cp.read(path)
+if not cp.has_section("General"):
+    cp.add_section("General")
+cp.set("General", "convergenceModeEnabled", "false")
+dock = "org.kde.plasma.quicksetting.docked"
+if cp.has_section("QuickSettings"):
+    for key in ("enabledQuickSettings", "disabledQuickSettings"):
+        if cp.has_option("QuickSettings", key):
+            items = [x.strip() for x in cp.get("QuickSettings", key).split(",") if x.strip() and x.strip() != dock]
+            if items or key == "enabledQuickSettings":
+                cp.set("QuickSettings", key, ",".join(items))
+            else:
+                cp.remove_option("QuickSettings", key)
+with open(path, "w") as f:
+    cp.write(f, space_around_delimiters=False)
+PMRC
+  [ "$U" != root ] && chown "$UIDN:$UIDN" "$UH/.config/plasmamobilerc" 2>/dev/null || true
+
   as_user env QT_QPA_PLATFORM=offscreen plasma-mobile-envmanager --apply-settings > /tmp/envmanager.log 2>&1
 
   # Apply versioned Plasma Mobile QML overrides & patches (reports any upstream context mismatch loudly)

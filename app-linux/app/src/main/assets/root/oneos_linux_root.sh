@@ -55,9 +55,9 @@ validate_user_env_line() {
         ONEOS_HZ|X400_HZ)
             case "$val" in 60|90|120) ;; *) die "invalid $key=$val" ;; esac ;;
         ONEOS_GPU|X400_GPU)
-            case "$val" in auto|turnip|hybris|zink|sw) ;; *) die "invalid $key=$val" ;; esac ;;
+            case "$val" in auto|radv-xclipse|turnip|hybris|zink|sw) ;; *) die "invalid $key=$val" ;; esac ;;
         ONEOS_THERMAL_CAP|X400_THERMAL_CAP)
-            case "$val" in 0|70|75|78|82|85) ;; *) die "invalid $key=$val" ;; esac ;;
+            case "$val" in 0|70|75|78|80|82|85) ;; *) die "invalid $key=$val" ;; esac ;;
         ONEOS_LOCKSCREEN)
             case "$val" in 0|1) ;; *) die "invalid ONEOS_LOCKSCREEN=$val" ;; esac ;;
         *)
@@ -197,24 +197,77 @@ case "$cmd" in
         printf '%s\n' "$got_sha" > "$STAGE/rootfs.id"
         printf '%s\n' "$distro" > "$STAGE/rootfs.distro"
         chmod 644 "$STAGE/rootfs.id" "$STAGE/rootfs.distro"
-        # Update distro.env if missing or switching distros (canonical ONEOS_* keys)
+        # Read GPU profile from the staged device.env (A57 uses radv-xclipse + Zink, no libhybris)
+        dev_gpu=""
+        dev_vk_icd=""
+        if [ -f "$LSTAGE/device.env" ]; then
+            dev_gpu=$(sed -n 's/^GPU_BACKEND=//p' "$LSTAGE/device.env" | cut -d'#' -f1 | tr -d ' "' | head -n 1 || true)
+            dev_vk_icd=$(sed -n 's/^GPU_VK_ICD=//p' "$LSTAGE/device.env" | cut -d'#' -f1 | tr -d ' "' | head -n 1 || true)
+        fi
+        direct_rw=0
+        distro_env=""
         case "$distro" in
             plasma-mobile)
-                printf 'ONEOS_DISTRO=plasma-mobile\nONEOS_DE=kde\nONEOS_PLASMA_MOBILE=1\nONEOS_LIBDIR=/usr/lib\nONEOS_MAXFR=120\nONEOS_NEED_SYNCFD_SHIM=0\n' > "$LSTAGE/distro.env" ;;
+                distro_env="ONEOS_DISTRO=plasma-mobile
+ONEOS_DE=kde
+ONEOS_PLASMA_MOBILE=1
+ONEOS_LIBDIR=/usr/lib
+ONEOS_MAXFR=120
+ONEOS_NEED_SYNCFD_SHIM=0"
+                direct_rw=1
+                ;;
             omarchy)
-                printf 'ONEOS_DISTRO=omarchy\nONEOS_DE=omarchy\nONEOS_LIBDIR=/usr/lib\nONEOS_MAXFR=90\nONEOS_NEED_SYNCFD_SHIM=0\n' > "$LSTAGE/distro.env" ;;
+                distro_env="ONEOS_DISTRO=omarchy
+ONEOS_DE=omarchy
+ONEOS_LIBDIR=/usr/lib
+ONEOS_MAXFR=90
+ONEOS_NEED_SYNCFD_SHIM=0"
+                direct_rw=1
+                ;;
             arch)
-                printf 'ONEOS_DISTRO=arch\nONEOS_LIBDIR=/usr/lib\nONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.aarch64.json\nONEOS_MAXFR=90\nONEOS_NEED_SYNCFD_SHIM=0\n' > "$LSTAGE/distro.env" ;;
+                if [ "$dev_gpu" = "radv-xclipse" ]; then
+                    # Arch on A57 runs KDE Plasma Mobile on radv-xclipse + Zink
+                    distro_env="ONEOS_DISTRO=arch
+ONEOS_DE=kde
+ONEOS_PLASMA_MOBILE=1
+ONEOS_LIBDIR=/usr/lib
+ONEOS_VULKAN_ICD=${dev_vk_icd:-/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json}
+ONEOS_MAXFR=120
+ONEOS_NEED_SYNCFD_SHIM=0"
+                    direct_rw=1
+                else
+                    distro_env="ONEOS_DISTRO=arch
+ONEOS_LIBDIR=/usr/lib
+ONEOS_VULKAN_ICD=${dev_vk_icd:-/usr/share/vulkan/icd.d/virtio_icd.aarch64.json}
+ONEOS_MAXFR=90
+ONEOS_NEED_SYNCFD_SHIM=0"
+                fi
+                ;;
             debian)
-                printf 'ONEOS_DISTRO=debian\nONEOS_LIBDIR=/usr/lib/aarch64-linux-gnu\nONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.json\nONEOS_MAXFR=range\nONEOS_NEED_SYNCFD_SHIM=1\n' > "$LSTAGE/distro.env" ;;
+                distro_env="ONEOS_DISTRO=debian
+ONEOS_LIBDIR=/usr/lib/aarch64-linux-gnu
+ONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.json
+ONEOS_MAXFR=range
+ONEOS_NEED_SYNCFD_SHIM=1"
+                ;;
             ubuntu)
-                printf 'ONEOS_DISTRO=ubuntu\nONEOS_LIBDIR=/usr/lib/aarch64-linux-gnu\nONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.json\nONEOS_MAXFR=zero\nONEOS_NEED_SYNCFD_SHIM=1\n' > "$LSTAGE/distro.env" ;;
+                distro_env="ONEOS_DISTRO=ubuntu
+ONEOS_LIBDIR=/usr/lib/aarch64-linux-gnu
+ONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.json
+ONEOS_MAXFR=zero
+ONEOS_NEED_SYNCFD_SHIM=1"
+                ;;
         esac
+        if [ "$dev_gpu" = "radv-xclipse" ] && [ -n "$dev_vk_icd" ] && [ "$distro" != "arch" ]; then
+            distro_env="$distro_env
+ONEOS_VULKAN_ICD=$dev_vk_icd"
+        fi
+        printf '%s\n' "$distro_env" > "$LSTAGE/distro.env"
         chmod 644 "$LSTAGE/distro.env"
-        if [ "$fstype" = "ext4" ] && { [ "$distro" = "plasma-mobile" ] || [ "$distro" = "omarchy" ]; }; then
+        if [ "$fstype" = "ext4" ] && [ "$direct_rw" = 1 ]; then
             : > "$LSTAGE/direct-rw"
             chmod 644 "$LSTAGE/direct-rw"
-        elif [ "$fstype" = "erofs" ]; then
+        else
             rm -f "$LSTAGE/direct-rw"
         fi
         echo "OK:$fstype:$got_sha"
@@ -266,7 +319,7 @@ case "$cmd" in
         done
 
         # Replace managed runtime subdirectories cleanly, preserving user.env and direct-rw
-        for sub in session lib turnip vpu-ffmpeg libcamera groups mesa25 hybris; do
+        for sub in session lib turnip xclipse vpu-ffmpeg libcamera groups mesa25 hybris; do
             rm -rf "${LSTAGE:?}/${sub:?}"
             if [ -d "$tmp/linux/$sub" ]; then
                 mv -f "$tmp/linux/$sub" "$LSTAGE/$sub"
@@ -276,7 +329,7 @@ case "$cmd" in
             [ -e "$f" ] || continue
             bn=${f##*/}
             case "$bn" in
-                user.env|direct-rw|session|lib|turnip|vpu-ffmpeg|libcamera|groups|mesa25|hybris) continue ;;
+                user.env|direct-rw|session|lib|turnip|xclipse|vpu-ffmpeg|libcamera|groups|mesa25|hybris) continue ;;
             esac
             cp -af "$f" "$LSTAGE/$bn"
         done
@@ -286,7 +339,7 @@ case "$cmd" in
         chown -R 0:0 "$LSTAGE" 2>/dev/null || true
         chown 0:0 "$STAGE" "$STAGE"/*.sh 2>/dev/null || true
         chmod -R a+rX "$LSTAGE/session" "$LSTAGE/groups" 2>/dev/null || true
-        for optdir in turnip vpu-ffmpeg libcamera; do
+        for optdir in turnip xclipse vpu-ffmpeg libcamera; do
             [ -d "$LSTAGE/$optdir" ] && chmod -R a+rX "$LSTAGE/$optdir" 2>/dev/null || true
         done
 

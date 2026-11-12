@@ -214,15 +214,16 @@ class MainPreferencesFragment : PreferenceFragmentCompat() {
                 getString(R.string.thermal_70),
                 getString(R.string.thermal_75),
                 getString(R.string.thermal_78),
+                getString(R.string.thermal_80),
                 getString(R.string.thermal_82),
                 getString(R.string.thermal_85),
                 getString(R.string.thermal_off),
             )
-            entryValues = arrayOf("70", "75", "78", "82", "85", "0")
-            value = "82"
-            summary = getString(R.string.thermal_summary_c, 82)
+            entryValues = arrayOf("70", "75", "78", "80", "82", "85", "0")
+            value = "80"
+            summary = getString(R.string.thermal_summary_c, 80)
             setOnPreferenceChangeListener { _, newVal ->
-                val cap = (newVal as? String)?.toIntOrNull() ?: 82
+                val cap = (newVal as? String)?.toIntOrNull() ?: 80
                 applyOptions(currentOptions.copy(thermalCapC = cap))
                 true
             }
@@ -288,6 +289,8 @@ class MainPreferencesFragment : PreferenceFragmentCompat() {
         status.deviceId.isNotBlank() -> "${status.deviceId} (${status.deviceName.ifBlank { status.model }})"
         status.model.startsWith("SM-S931") -> getString(R.string.status_profile_missing, "s25", status.model)
         status.model.startsWith("SM-X400") -> getString(R.string.status_profile_missing, "x400", status.model)
+        status.model.startsWith("SM-A576") || status.model.startsWith("SM-A57") ->
+            getString(R.string.status_profile_missing, "a57", status.model)
         status.model.isNotBlank() -> getString(R.string.status_profile_undeployed, status.model)
         else -> getString(R.string.status_unknown)
     }

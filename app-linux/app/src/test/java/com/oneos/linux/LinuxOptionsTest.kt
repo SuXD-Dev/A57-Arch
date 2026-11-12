@@ -85,4 +85,22 @@ class LinuxOptionsTest {
         assertEquals(82, restored.thermalCapC)
         assertEquals(GpuMode.AUTO, restored.gpuMode)
     }
+
+    @Test
+    fun acceptsRadvXclipseAndThermal80ForA57() {
+        val opts = LinuxOptions.fromEnvMap(
+            mapOf(
+                "ONEOS_GPU" to "radv-xclipse",
+                "ONEOS_THERMAL_CAP" to "80",
+                "ONEOS_DE" to "kde",
+                "ONEOS_PLASMA_MOBILE" to "1",
+            ),
+        )
+        assertEquals(GpuMode.RADV_XCLIPSE, opts.gpuMode)
+        assertEquals(80, opts.thermalCapC)
+        assertEquals(DesktopMode.PLASMA_MOBILE, opts.desktopMode)
+        val env = opts.toUserEnv()
+        assertTrue(env.contains("ONEOS_GPU=radv-xclipse\n"))
+        assertTrue(env.contains("ONEOS_THERMAL_CAP=80\n"))
+    }
 }

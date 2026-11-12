@@ -58,11 +58,22 @@ ONEOS_NEED_SYNCFD_SHIM=0"
         BINS="$ROOT/out/arch/bins"
         VIRTIO_SO=""
         USE_MESA25=0
-        DISTRO_ENV="ONEOS_DISTRO=arch
+        if [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+            # Arch on A57 runs KDE Plasma Mobile on radv-xclipse + Zink
+            DISTRO_ENV="ONEOS_DISTRO=arch
+ONEOS_DE=kde
+ONEOS_PLASMA_MOBILE=1
 ONEOS_LIBDIR=/usr/lib
-ONEOS_VULKAN_ICD=/usr/share/vulkan/icd.d/virtio_icd.aarch64.json
+ONEOS_VULKAN_ICD=${GPU_VK_ICD:-/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json}
+ONEOS_MAXFR=120
+ONEOS_NEED_SYNCFD_SHIM=0"
+        else
+            DISTRO_ENV="ONEOS_DISTRO=arch
+ONEOS_LIBDIR=/usr/lib
+ONEOS_VULKAN_ICD=${GPU_VK_ICD:-/usr/share/vulkan/icd.d/virtio_icd.aarch64.json}
 ONEOS_MAXFR=90
 ONEOS_NEED_SYNCFD_SHIM=0"
+        fi
         ;;
     debian)
         BINS="$ROOT/out/debian/bins"
@@ -86,6 +97,13 @@ ONEOS_NEED_SYNCFD_SHIM=1"
         ;;
     *) echo "ERROR: unknown distro: $DISTRO" >&2; exit 2 ;;
 esac
+
+# radv-xclipse backend: tell the session which ICD to use (GPU_VK_ICD comes from device.env).
+# Arch already embeds it in the branch above.
+if [ "${GPU_BACKEND:-}" = radv-xclipse ] && [ -n "${GPU_VK_ICD:-}" ] && [ "$DISTRO" != arch ]; then
+    DISTRO_ENV="$DISTRO_ENV
+ONEOS_VULKAN_ICD=$GPU_VK_ICD"
+fi
 
 HOST_OUT="$ROOT/out/host-bins"
 sh "$COM/stamp-bins.sh" verify "$BINS"
@@ -169,6 +187,18 @@ if [ "${GPU_BACKEND:-}" = turnip ] && [ -f "$ROOT/out/turnip/install/opt/turnip/
     chmod -R a+rX "$LSTAGE/turnip"
 fi
 
+# 5b. Optional radv-xclipse Vulkan stack (Samsung Xclipse: Mesa RADV ICD + Zink)
+if [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+    XCL_OUT="$ROOT/out/radv-xclipse"
+    mkdir -p "$LSTAGE/xclipse"
+    for xf in libvulkan_radeon.so radeon_xclipse_icd.aarch64.json; do
+        [ -f "$XCL_OUT/$xf" ] || { echo "ERROR: missing $XCL_OUT/$xf (run: sh linux/distros/radv-xclipse/fetch.sh)" >&2; exit 1; }
+        cp -f "$XCL_OUT/$xf" "$LSTAGE/xclipse/"
+    done
+    [ -f "$XCL_OUT/NOTICE.txt" ] && cp -f "$XCL_OUT/NOTICE.txt" "$LSTAGE/xclipse/"
+    chmod 755 "$LSTAGE/xclipse" && chmod 644 "$LSTAGE/xclipse"/*
+fi
+
 # 6. Optional patched VPU FFmpeg (Qualcomm msm_vidc)
 VPU_FFMPEG="$ROOT/out/$DISTRO/ffmpeg-v4l2/usr"
 if [ -d "$VPU_FFMPEG/lib" ] && ls "$VPU_FFMPEG/lib"/libavcodec.so.* >/dev/null 2>&1; then
@@ -195,6 +225,9 @@ for gn in audio camera input radio sensors shortcuts user; do
         audio)
             [ -f "$BINS/x400-pwbridge" ] && cp -f "$BINS/x400-pwbridge" "$gt/"
             cp -f "$(find_host_bin x400-audiod "$ROOT/linux/services/audio/out-android/x400-audiod")" "$gt/"
+            if [ ! -f "$gt/x400-setvol" ] && [ -f "$ROOT/linux/services/audio/out-android/x400-setvol" ]; then
+                cp -f "$ROOT/linux/services/audio/out-android/x400-setvol" "$gt/"
+            fi
             ;;
         camera)
             for cb in x400-camd fakesvc sensormgr; do

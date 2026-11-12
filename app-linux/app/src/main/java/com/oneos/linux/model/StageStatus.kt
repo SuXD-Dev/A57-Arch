@@ -28,11 +28,19 @@ data class StageStatus(
     val readyToLaunch: Boolean
         get() = rootGranted && scriptsReady && imageExists && !mounted
 
+    val distroLabel: String
+        get() = when {
+            deviceId == "a57" && (distro == "plasma-mobile" || distro == "arch") -> "Arch Linux · Plasma Mobile"
+            distro == "arch" -> "Arch Linux"
+            else -> distro
+        }
+
     val knownProfileHint: String
         get() = when {
             deviceId.isNotBlank() -> "$deviceId (${deviceName.ifBlank { model }})"
             model.startsWith("SM-S931") -> "s25 ($model — sin perfil device.env desplegado)"
             model.startsWith("SM-X400") -> "x400 ($model — sin perfil device.env desplegado)"
+            model.startsWith("SM-A576") || model.startsWith("SM-A57") -> "a57 ($model — sin perfil device.env desplegado)"
             model.isNotBlank() -> "$model (perfil no desplegado)"
             else -> "Desconocido"
         }
@@ -55,7 +63,11 @@ data class StageStatus(
             }
             val devId = map["device_id"].orEmpty()
             val defHz = if (devId == "x400") 90 else 120
-            val defThermal = if (devId == "x400") 78 else 82
+            val defThermal = when (devId) {
+                "x400" -> 78
+                "a57" -> 80
+                else -> 82
+            }
             return StageStatus(
                 rootGranted = map["root_ok"] == "1",
                 model = map["model"].orEmpty(),

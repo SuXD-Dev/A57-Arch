@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OneOS Linux</string>
+    <string name="app_name">OneOS Arch</string>
     <string name="subtitle_checking">Verificando estado de Linux…</string>
     <string name="btn_launch_linux">Iniciar Linux</string>
     <string name="btn_launching">Iniciando Linux…</string>
@@ -45,12 +45,13 @@
     <string name="share_rw">Lectura y escritura (rw) — Peligroso</string>
     <string name="share_off">Desactivado (0) — Sin acceso a One UI</string>
 
-    <string name="de_plasma_mobile">KDE Plasma Mobile + DeX</string>
+    <string name="de_plasma_mobile">KDE Plasma Mobile</string>
     <string name="de_plasma_desktop">KDE Plasma Desktop</string>
     <string name="de_omarchy">Omarchy A (labwc + Quickshell)</string>
     <string name="de_cosmic">System76 COSMIC</string>
 
     <string name="gpu_auto">Automático (según perfil del dispositivo)</string>
+    <string name="gpu_radv_xclipse">radv-xclipse + Zink (Samsung Xclipse)</string>
     <string name="gpu_turnip">Turnip KGSL (Qualcomm Adreno)</string>
     <string name="gpu_hybris">libhybris (Mali / Adreno)</string>
     <string name="gpu_zink">Venus / Zink</string>
@@ -59,6 +60,7 @@
     <string name="thermal_70">70 °C (frío)</string>
     <string name="thermal_75">75 °C (conservador)</string>
     <string name="thermal_78">78 °C (equilibrado)</string>
+    <string name="thermal_80">80 °C (A57 por defecto)</string>
     <string name="thermal_82">82 °C (S25 default)</string>
     <string name="thermal_85">85 °C (rendimiento)</string>
     <string name="thermal_off">Desactivado (0)</string>
@@ -138,7 +140,7 @@
     <string name="dialog_import_error_title">Error al importar imagen</string>
 
     <string name="dialog_download_title">Descargar imagen Linux</string>
-    <string name="choice_github_releases">Buscar en GitHub Releases (crisazas/OneOS)</string>
+    <string name="choice_github_releases">Buscar en GitHub Releases (SuXD-Dev/A57-Arch)</string>
     <string name="choice_direct_url">Ingresar URL HTTPS directa (.ext4 / .erofs / .gz)</string>
 
     <string name="status_fetching_releases">Consultando GitHub Releases…</string>
@@ -159,7 +161,7 @@
     <string name="error_http_download">HTTP %1$d al descargar archivo</string>
 
     <string name="dialog_url_title">URL HTTPS de la imagen</string>
-    <string name="hint_url">https://.../plasma-mobile-rootfs.ext4.gz</string>
+    <string name="hint_url">https://.../arch-rootfs.ext4.gz</string>
     <string name="hint_sha256">SHA-256 esperado (opcional, 64 hex)</string>
     <string name="dialog_invalid_url_title">URL inválida</string>
     <string name="dialog_invalid_url_message">Ingresa una URL que empiece por https://</string>

@@ -25,22 +25,25 @@
 | **Device profile** | Done. `devices/a57/device.env`, `devices/a57/HARDWARE.md`; `sh linux/common/check-device.sh --all` passes. |
 | **Rootfs** | Done. Arch Linux ARM + KDE Plasma Mobile built **natively on the phone** (in an on-device chroot, no QEMU), 705 packages; `system.raw` is 10,737,418,240 bytes (~5.1 GiB on disk) with SHA-256 `628f16f6ee148922af91fe8fa09bbfe52323f5964c293b10b52834a4c7c32f0d`. |
 | **GPU** | Working. `radv-xclipse` v1.9.5 (Mesa 27.0.0-devel, commit `1fb017b`) installed as `/usr/lib/xclipse/libvulkan_radeon.so` with ICD `radeon_xclipse_icd.aarch64.json`, opening `/dev/dri/renderD128`. `vulkaninfo` reports `AMD Radeon Graphics (RADV TRITON)` (vendor `0x144d`, device `0x3300100`). OpenGL/EGL through Mesa Zink: EGL 1.5, GL 4.6, GLES 3.2. |
-| **Session launch** | Works up to the display stage. KWin 6.8.4 (`--virtual --xwayland`), Plasma Mobile shell, Plasma keyboard, PipeWire/WirePlumber, D-Bus, `systemd --user`, and `oneos-privd` start; output mode is set to `1080x2340@119.94` with virtual scale `3` (`360x780` logical). |
-| **Display output** | **Work in progress — black screen.** The screencast stream negotiates `2112x1320` dma-buf frames while the active mode is `1080x2340`, and `X400Display` fails to import them (`vkAllocateMemory = -13` / `VK_ERROR_UNKNOWN`). See [Known limitations](#known-limitations--work-in-progress). |
+| **Session launch** | Working. KWin 6.8.4 (`--virtual --xwayland`), KDE Plasma Mobile shell (`plasmashell -p org.kde.plasma.mobileshell`), Plasma keyboard, PipeWire/WirePlumber, D-Bus, `systemd --user`, and `oneos-privd` run; output mode is `1080x2340@119.94` with virtual scale `3` (`360x780` logical). Phosh/Phoc/squeekboard were removed; Docked/Desktop convergence is disabled (`convergenceModeEnabled=false`, `org.kde.plasma.quicksetting.docked` removed). |
+| **Display output** | Working. The wlhost path uses shared-memory frames (`ONEOS_FRAMES=copy`, `X400_NOFD=1`), which avoids the earlier `vkAllocateMemory -13` swapchain failure, and presents the KWin virtual output through SurfaceFlinger. |
 | **Return to One UI** | Return path is staged (`return_to_oneui.sh`, plus Volume Up + Volume Down held for 3 s); full round-trip verification pending. |
-| **Hardware groups** | `input`, `shortcuts`, `user`, `sensors`. `audio`, `camera`, and `radio` are **not** enabled yet (the S25-oriented daemons do not match the Exynos stack). |
+| **Hardware groups** | `audio`, `input`, `shortcuts`, `radio`, `user`, `sensors`. Speaker playback works live (`x400-audiod` + `x400-pwbridge` + `audioserver` + `x400-setvol`); the microphone path is still WIP (zero RMS / reconnect loops). `camera` is excluded for now. |
 
 ### What works today
 
 - Rootfs build, packing, and deploy to `/data/local/tmp/oneos` (no writes outside `/data/local/tmp`).
 - Full Vulkan + OpenGL/EGL stack on the Xclipse 550 via `radv-xclipse` and Zink, verified inside the chroot.
-- OneOS session takeover: `oneos_switch.sh` completes preflight (`=== TAKEOVER LAUNCHED SUCCESSFULLY ===`), starts `guest_start.sh`, mounts the Arch rootfs, and launches KWin + Plasma Mobile.
+- OneOS session takeover: `oneos_switch.sh` completes preflight (`=== TAKEOVER LAUNCHED SUCCESSFULLY ===`), starts `guest_start.sh`, mounts the Arch rootfs, and launches KWin + KDE Plasma Mobile.
+- Display output through wlhost shared-memory frames (`ONEOS_FRAMES=copy`, `X400_NOFD=1`): the `1080x2340` KWin virtual output is presented through SurfaceFlinger with KDE Plasma Mobile rendering live.
+- Audio speaker playback: `x400-audiod` (Android, AAudio) + `x400-pwbridge` (guest) + `audioserver` with `x400-setvol` applying the STREAM_MUSIC range/index.
 - Xwayland is provided by KWin (`--xwayland`), not by a standalone X server.
 
 ### Known limitations / work-in-progress
 
-- **Black screen on first session launch.** KWin's virtual output reports the active mode as `1080x2340@119.94`, but the PipeWire screencast stream is negotiated at `2112x1320` (BGRA linear dma-buf). The display helper (`linux/display/jni.c`) tries to import each frame into a `2340x1080` swapchain and fails with `vkAllocateMemory(vk.dev, &mai, NULL, &fb->mem) = -13`. Because dma-buf frames have no CPU fallback path, nothing is presented. Fixing the stream size/mode mismatch is the next step.
-- **No cellular/radio, camera, or audio integration yet.** Only the generic `input`, `shortcuts`, `user`, and `sensors` groups are staged.
+- **Microphone path.** Speaker playback works, but the microphone still shows zero RMS and reconnect loops.
+- **No camera yet.** The `camera` group is excluded for now, and `mobile-config-firefox` is skipped in this v1 image (the `radio` group is staged, but cellular integration is not verified).
+- **Docked/Desktop convergence** is disabled on purpose in `plasmamobilerc` (phone mode only).
 - **No libhybris.** Vendor Android GPU blobs are left untouched and unused.
 - **No S Pen** (`HAS_PEN=0`).
 - **`mobile-config-firefox` is skipped** in this v1 image.
@@ -75,7 +78,7 @@ Probed read-only on the device (see [devices/a57/HARDWARE.md](../devices/a57/HAR
 1. **No flashing.** The rootfs is a direct-RW ext4 image at `/data/local/tmp/oneos/system.raw`. Nothing on `/system`, `/vendor`, or any partition is written.
 2. **In-place handoff.** `oneos_switch.sh` stops the parts of One UI it needs to replace and starts `guest_start.sh` inside a shared kernel/`/dev`/network namespace, with the Arch rootfs mounted as the guest root (chroot). One UI's kernel does the work; the guest does not boot its own kernel.
 3. **Graphics.** The guest exposes the Xclipse 550 through `/dev/dri/renderD128` with the glibc `radv-xclipse` Vulkan ICD. Qt/KWin/Plasma Mobile and Xwayland apps use OpenGL/EGL through Mesa's Zink Gallium driver on top of that Vulkan ICD; native Vulkan apps use RADV directly.
-4. **Display path (`wlhost`).** KWin runs with `--virtual --xwayland` at `1080x2340` and renders off-screen. `capture` asks KWin's screencast protocol for a PipeWire stream and passes dma-buf frame descriptors over a socket to the Android-side `X400Display` helper (`app_process` + `libx400display.so`), which composites onto a SurfaceFlinger layer above One UI. The current stream/mode mismatch is the open display bug.
+4. **Display path (`wlhost`).** KWin runs with `--virtual --xwayland` at `1080x2340` and renders off-screen. `capture` asks KWin's screencast protocol for a PipeWire stream and passes shared-memory frames (`ONEOS_FRAMES=copy`, `X400_NOFD=1`) over a socket to the Android-side `X400Display` helper (`app_process` + `libx400display.so`), which composites onto a SurfaceFlinger layer above One UI.
 5. **Return to One UI.** `return_to_oneui.sh` (or holding **Volume Up + Volume Down** for 3 seconds) stops the guest session, restores SurfaceFlinger, and hands the display back to One UI.
 
 ---

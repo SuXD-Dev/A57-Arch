@@ -43,6 +43,33 @@ class StageStatusTest {
     }
 
     @Test
+    fun parsesA57ArchStatusWithPlasmaMobileLabelAndDefaults() {
+        val raw = """
+            root_ok=1
+            model=SM-A576B
+            device_id=a57
+            device_name=Samsung Galaxy A57 5G (SM-A576B)
+            display_backend=wlhost
+            gpu_backend=radv-xclipse
+            distro=plasma-mobile
+            img_exists=1
+            img_bytes=10737418240
+            img_fstype=ext4
+            mounted=0
+            scripts_ok=1
+            direct_rw=1
+        """.trimIndent()
+
+        val st = StageStatus.parse(raw)
+        assertTrue(st.readyToLaunch)
+        assertEquals("a57", st.deviceId)
+        assertEquals("Arch Linux · Plasma Mobile", st.distroLabel)
+        assertEquals(120, st.options.refreshHz)
+        assertEquals(80, st.options.thermalCapC)
+        assertEquals("radv-xclipse", st.gpuBackend)
+    }
+
+    @Test
     fun mountedSessionBlocksLaunch() {
         val st = StageStatus.parse("root_ok=1\nscripts_ok=1\nimg_exists=1\nmounted=1\n")
         assertFalse(st.readyToLaunch)

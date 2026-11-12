@@ -32,9 +32,9 @@ data class ReleaseCatalog(
 )
 
 object ImageCatalog {
-    const val DEFAULT_RELEASES_API = "https://api.github.com/repos/crisazas/OneOS/releases"
+    const val DEFAULT_RELEASES_API = "https://api.github.com/repos/SuXD-Dev/A57-Arch/releases"
 
-    val SUPPORTED_DISTROS = listOf("plasma-mobile", "omarchy", "arch", "debian", "ubuntu")
+    val SUPPORTED_DISTROS = listOf("arch", "plasma-mobile", "omarchy", "debian", "ubuntu")
 
     fun inferDistro(filename: String): String {
         val lower = filename.lowercase()
@@ -51,6 +51,7 @@ object ImageCatalog {
     fun inferDeviceId(filename: String): String {
         val lower = filename.lowercase()
         return when {
+            lower.contains("a57") || lower.contains("a576") -> "a57"
             lower.contains("s25") -> "s25"
             lower.contains("x400") -> "x400"
             else -> ""

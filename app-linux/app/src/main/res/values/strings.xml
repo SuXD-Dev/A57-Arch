@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OneOS Linux</string>
+    <string name="app_name">OneOS Arch</string>
     <string name="subtitle_checking">Checking Linux status…</string>
     <string name="btn_launch_linux">Launch Linux</string>
     <string name="btn_launching">Launching Linux…</string>
@@ -45,12 +45,13 @@
     <string name="share_rw">Read &amp; write (rw) — Dangerous</string>
     <string name="share_off">Disabled (0) — No One UI access</string>
 
-    <string name="de_plasma_mobile">KDE Plasma Mobile + DeX</string>
+    <string name="de_plasma_mobile">KDE Plasma Mobile</string>
     <string name="de_plasma_desktop">KDE Plasma Desktop</string>
     <string name="de_omarchy">Omarchy A (labwc + Quickshell)</string>
     <string name="de_cosmic">System76 COSMIC</string>
 
     <string name="gpu_auto">Automatic (device profile default)</string>
+    <string name="gpu_radv_xclipse">radv-xclipse + Zink (Samsung Xclipse)</string>
     <string name="gpu_turnip">Turnip KGSL (Qualcomm Adreno)</string>
     <string name="gpu_hybris">libhybris (Mali / Adreno)</string>
     <string name="gpu_zink">Venus / Zink</string>
@@ -59,6 +60,7 @@
     <string name="thermal_70">70 °C (cool)</string>
     <string name="thermal_75">75 °C (conservative)</string>
     <string name="thermal_78">78 °C (balanced)</string>
+    <string name="thermal_80">80 °C (A57 default)</string>
     <string name="thermal_82">82 °C (S25 default)</string>
     <string name="thermal_85">85 °C (performance)</string>
     <string name="thermal_off">Disabled (0)</string>
@@ -105,7 +107,7 @@
 
     <string name="dialog_launch_title">Launch Linux session</string>
     <string name="dialog_launch_confirm">Launch now</string>
-    <string name="dialog_launch_message">Switching to %1$s (%2$s) at %3$d Hz.\nTo return to One UI, hold Volume Up + Volume Down for 3 seconds or use “Volver a One UI” inside Linux.%4$s</string>
+    <string name="dialog_launch_message">Switching to %1$s (%2$s) at %3$d Hz.\nTo return to One UI, hold Volume Up + Volume Down for 3 seconds or use “Return to One UI” inside Linux.%4$s</string>
     <string name="dialog_launch_rw_warn">\n\n⚠ WARNING: /mnt/oneui is mounted READ-WRITE (rw).</string>
     <string name="dialog_launch_share_info">\n\nOne UI storage: %1$s</string>
     <string name="dialog_launch_error_title">Could not launch Linux</string>
@@ -138,7 +140,7 @@
     <string name="dialog_import_error_title">Image import failed</string>
 
     <string name="dialog_download_title">Download Linux image</string>
-    <string name="choice_github_releases">Browse GitHub Releases (crisazas/OneOS)</string>
+    <string name="choice_github_releases">Browse GitHub Releases (SuXD-Dev/A57-Arch)</string>
     <string name="choice_direct_url">Enter direct HTTPS URL (.ext4 / .erofs / .gz)</string>
 
     <string name="status_fetching_releases">Querying GitHub Releases…</string>
@@ -159,7 +161,7 @@
     <string name="error_http_download">HTTP %1$d while downloading file</string>
 
     <string name="dialog_url_title">HTTPS image URL</string>
-    <string name="hint_url">https://.../plasma-mobile-rootfs.ext4.gz</string>
+    <string name="hint_url">https://.../arch-rootfs.ext4.gz</string>
     <string name="hint_sha256">Expected SHA-256 (optional, 64 hex)</string>
     <string name="dialog_invalid_url_title">Invalid URL</string>
     <string name="dialog_invalid_url_message">Enter a URL starting with https://</string>

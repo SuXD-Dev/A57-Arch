@@ -25,22 +25,25 @@ O **A57-Arch** é um fork experimental (bring-up) do [OneOS Linux](https://githu
 | **Perfil do dispositivo** | Concluído. `devices/a57/device.env`, `devices/a57/HARDWARE.md`; `sh linux/common/check-device.sh --all` passa. |
 | **Rootfs** | Concluído. Arch Linux ARM + KDE Plasma Mobile compilado **nativamente no próprio celular** (em um chroot no dispositivo, sem QEMU), 705 pacotes; `system.raw` tem 10.737.418.240 bytes (~5,1 GiB em disco) com SHA-256 `628f16f6ee148922af91fe8fa09bbfe52323f5964c293b10b52834a4c7c32f0d`. |
 | **GPU** | Funcionando. `radv-xclipse` v1.9.5 (Mesa 27.0.0-devel, commit `1fb017b`) instalado como `/usr/lib/xclipse/libvulkan_radeon.so` com ICD `radeon_xclipse_icd.aarch64.json`, abrindo `/dev/dri/renderD128`. `vulkaninfo` reporta `AMD Radeon Graphics (RADV TRITON)` (vendor `0x144d`, device `0x3300100`). OpenGL/EGL via Mesa Zink: EGL 1.5, GL 4.6, GLES 3.2. |
-| **Início da sessão** | Funciona até a etapa de exibição. KWin 6.8.4 (`--virtual --xwayland`), shell Plasma Mobile, teclado do Plasma, PipeWire/WirePlumber, D-Bus, `systemd --user` e `oneos-privd` iniciam; o modo de saída é definido como `1080x2340@119.94` com escala virtual `3` (`360x780` lógicos). |
-| **Saída de vídeo** | **Em desenvolvimento — tela preta.** O stream de screencast negocia quadros dma-buf em `2112x1320` enquanto o modo ativo é `1080x2340`, e o `X400Display` falha ao importá-los (`vkAllocateMemory = -13` / `VK_ERROR_UNKNOWN`). Veja [Limitações conhecidas](#limitações-conhecidas--em-desenvolvimento). |
+| **Início da sessão** | Funcionando. KWin 6.8.4 (`--virtual --xwayland`), shell KDE Plasma Mobile (`plasmashell -p org.kde.plasma.mobileshell`), teclado do Plasma, PipeWire/WirePlumber, D-Bus, `systemd --user` e `oneos-privd` rodam; o modo de saída é `1080x2340@119.94` com escala virtual `3` (`360x780` lógicos). Phosh/Phoc/squeekboard foram removidos; a convergência Docked/Desktop está desativada (`convergenceModeEnabled=false`, `org.kde.plasma.quicksetting.docked` removido). |
+| **Saída de vídeo** | Funcionando. O caminho wlhost usa quadros em memória compartilhada (`ONEOS_FRAMES=copy`, `X400_NOFD=1`), o que evita a falha anterior de swapchain `vkAllocateMemory -13`, e apresenta a saída virtual do KWin através do SurfaceFlinger. |
 | **Voltar para a One UI** | O caminho de retorno está preparado (`return_to_oneui.sh`, além de segurar Volume Cima + Volume Baixo por 3 s); a verificação completa de ida e volta está pendente. |
-| **Grupos de hardware** | `input`, `shortcuts`, `user`, `sensors`. `audio`, `camera` e `radio` ainda **não** estão habilitados (os daemons voltados ao S25 não correspondem ao stack Exynos). |
+| **Grupos de hardware** | `audio`, `input`, `shortcuts`, `radio`, `user`, `sensors`. A reprodução no alto-falante funciona ao vivo (`x400-audiod` + `x400-pwbridge` + `audioserver` + `x400-setvol`); o caminho do microfone ainda está em desenvolvimento (RMS zero / loops de reconexão). `camera` fica de fora por enquanto. |
 
 ### O que já funciona
 
 - Build, empacotamento e deploy do rootfs em `/data/local/tmp/oneos` (sem gravações fora de `/data/local/tmp`).
 - Stack completa de Vulkan + OpenGL/EGL no Xclipse 550 via `radv-xclipse` e Zink, verificada dentro do chroot.
-- Takeover da sessão OneOS: `oneos_switch.sh` conclui o preflight (`=== TAKEOVER LAUNCHED SUCCESSFULLY ===`), inicia o `guest_start.sh`, monta o rootfs Arch e sobe o KWin + Plasma Mobile.
+- Takeover da sessão OneOS: `oneos_switch.sh` conclui o preflight (`=== TAKEOVER LAUNCHED SUCCESSFULLY ===`), inicia o `guest_start.sh`, monta o rootfs Arch e sobe o KWin + KDE Plasma Mobile.
+- Saída de vídeo pelo wlhost com quadros em memória compartilhada (`ONEOS_FRAMES=copy`, `X400_NOFD=1`): a saída virtual `1080x2340` do KWin é apresentada via SurfaceFlinger com o KDE Plasma Mobile renderizando ao vivo.
+- Reprodução de áudio no alto-falante: `x400-audiod` (Android, AAudio) + `x400-pwbridge` (guest) + `audioserver` com `x400-setvol` aplicando o range/index de STREAM_MUSIC.
 - O Xwayland é fornecido pelo KWin (`--xwayland`), não por um servidor X isolado.
 
 ### Limitações conhecidas / em desenvolvimento
 
-- **Tela preta no primeiro início da sessão.** A saída virtual do KWin reporta o modo ativo como `1080x2340@119.94`, mas o stream de screencast do PipeWire é negociado em `2112x1320` (dma-buf BGRA linear). O helper de exibição (`linux/display/jni.c`) tenta importar cada quadro para um swapchain `2340x1080` e falha com `vkAllocateMemory(vk.dev, &mai, NULL, &fb->mem) = -13`. Como quadros dma-buf não têm caminho de fallback por CPU, nada é apresentado. Corrigir a incompatibilidade de tamanho/modo do stream é o próximo passo.
-- **Sem integração de celular/rádio, câmera ou áudio por enquanto.** Apenas os grupos genéricos `input`, `shortcuts`, `user` e `sensors` são preparados.
+- **Caminho do microfone.** A reprodução no alto-falante funciona, mas o microfone ainda mostra RMS zero e loops de reconexão.
+- **Sem câmera por enquanto.** O grupo `camera` está de fora por enquanto, e `mobile-config-firefox` é ignorado nesta imagem v1 (o grupo `radio` é preparado, mas a integração celular não foi verificada).
+- **A convergência Docked/Desktop** fica desativada de propósito no `plasmamobilerc` (somente modo telefone).
 - **Sem libhybris.** Os blobs de GPU do Android do fabricante ficam intactos e não são usados.
 - **Sem S Pen** (`HAS_PEN=0`).
 - **`mobile-config-firefox` é ignorado** nesta imagem v1.
@@ -75,7 +78,7 @@ Sondado somente leitura no dispositivo (veja [devices/a57/HARDWARE.md](../device
 1. **Sem flash.** O rootfs é uma imagem ext4 de leitura/escrita direta em `/data/local/tmp/oneos/system.raw`. Nada em `/system`, `/vendor` ou qualquer partição é gravado.
 2. **Transferência in-place.** O `oneos_switch.sh` para as partes da One UI que precisa substituir e inicia o `guest_start.sh` dentro de um namespace compartilhado de kernel/`/dev`/rede, com o rootfs Arch montado como root do guest (chroot). O kernel da One UI faz o trabalho; o guest não inicializa um kernel próprio.
 3. **Gráficos.** O guest expõe o Xclipse 550 via `/dev/dri/renderD128` com o ICD Vulkan `radv-xclipse` (glibc). Qt/KWin/Plasma Mobile e apps Xwayland usam OpenGL/EGL através do driver Gallium Zink do Mesa sobre esse ICD Vulkan; apps Vulkan nativos usam o RADV diretamente.
-4. **Caminho de exibição (`wlhost`).** O KWin roda com `--virtual --xwayland` em `1080x2340` e renderiza fora da tela. O `capture` pede ao protocolo de screencast do KWin um stream PipeWire e passa descritores de quadros dma-buf por um socket para o helper `X400Display` no lado Android (`app_process` + `libx400display.so`), que compõe em uma camada do SurfaceFlinger acima da One UI. A incompatibilidade atual entre stream e modo é o bug de exibição em aberto.
+4. **Caminho de exibição (`wlhost`).** O KWin roda com `--virtual --xwayland` em `1080x2340` e renderiza fora da tela. O `capture` pede ao protocolo de screencast do KWin um stream PipeWire e passa quadros em memória compartilhada (`ONEOS_FRAMES=copy`, `X400_NOFD=1`) por um socket para o helper `X400Display` no lado Android (`app_process` + `libx400display.so`), que compõe em uma camada do SurfaceFlinger acima da One UI.
 5. **Voltar para a One UI.** O `return_to_oneui.sh` (ou segurar **Volume Cima + Volume Baixo** por 3 segundos) encerra a sessão do guest, restaura o SurfaceFlinger e devolve a tela para a One UI.
 
 ---

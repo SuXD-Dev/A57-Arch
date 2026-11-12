@@ -62,8 +62,8 @@ flash, mount or modify `/system`, `/vendor` or any partition.
 
 ## Bring-up status
 1. Device profile: `devices/a57/device.env` and this file; `sh linux/common/check-device.sh --all`
-   passes. Group selection: `input shortcuts user sensors` (audio, camera, and radio are excluded
-   for now; `mobile-config-firefox` is skipped in v1).
+   passes. Group selection: `audio input shortcuts radio user sensors` (camera is excluded for now;
+   `mobile-config-firefox` is skipped in v1).
 2. Rootfs: Arch Linux ARM aarch64 + KDE Plasma Mobile built natively on the phone in an in-device
    chroot (`devices/a57/ondevice/ondevice-build.sh`, no QEMU), 705 packages. Built-in pinned
    `radv-xclipse` v1.9.5 (Mesa 27.0.0-devel, commit `1fb017b`). Packed as direct-RW ext4
@@ -77,7 +77,10 @@ flash, mount or modify `/system`, `/vendor` or any partition.
    xorg-xwayland 26.1.0-1, mesa 1:26.3.3-1, kscreen 6.8.4-1.
 4. Deploy: `deploy.sh --device a57 --distro plasma-mobile --scripts-only --allow-unstamped` stages
    the switcher, `linux/`, xclipse, session modules, selected groups, `distro.env`, `system.raw`,
-   `rootfs.id`, and `rootfs.distro` under `/data/local/tmp/oneos`. `devices/a57/overlays/`
+   `rootfs.id`, and `rootfs.distro` under `/data/local/tmp/oneos`. On `radv-xclipse` devices the
+   `arch` distro profile (used by `deploy.sh`, `pack-stage.sh`, and the OneOS Arch app) emits
+   `ONEOS_DE=kde`, `ONEOS_PLASMA_MOBILE=1`, `ONEOS_VULKAN_ICD` and `ONEOS_MAXFR=120`; `pack-stage.sh`
+   bundles the `xclipse/` runtime and `x400-setvol` for zero-PC installs. `devices/a57/overlays/`
    holds small preflight placeholders (`services_patched.jar`, `guards.txt`) required by
    `oneos_switch.sh`; the Linux guest never loads the jar.
 5. Session launch succeeds: `oneos_switch.sh` logs `=== TAKEOVER LAUNCHED SUCCESSFULLY ===`;
@@ -85,12 +88,16 @@ flash, mount or modify `/system`, `/vendor` or any partition.
    shell, `plasma-keyboard`, `kded6`, PipeWire/WirePlumber, D-Bus, `systemd --user`, and
    `oneos-privd` run. `kscreen-doctor -o` shows `Virtual-0` active mode `1080x2340@119.94`, scale 3
    (logical `360x780`), with `kwinoutputconfig.json` persisted in the rootfs.
-6. **Display output is currently black (WIP).** `display.log` shows `vulkan up: swapchain 5 images
-   2340x1080 format 37` and `vulkan import 2112x1320 BGRA linear (path=vkCmdBlitImage)`, followed by
-   repeated `vkAllocateMemory(vk.dev, &mai, NULL, &fb->mem) = -13` (`VK_ERROR_UNKNOWN`). `capture.log`
-   shows KWin's PipeWire stream negotiated at `2112x1320` (BGRA, dma-buf) while the active output mode
-   is `1080x2340`. Since dma-buf frames have no CPU fallback path, nothing is presented. Fixing the
-   stream/output size mismatch is the open bring-up task.
+6. **Display + KDE Plasma Mobile working.** The wlhost path uses shared-memory frames
+   (`ONEOS_FRAMES=copy`, `X400_NOFD=1`), which avoids the earlier `vkAllocateMemory -13` swapchain
+   failure and presents the KWin virtual output through SurfaceFlinger. Plasma Mobile runs with
+   `plasma-mobile-envmanager` generating phone-mode kwinrc defaults; `plasmamobilerc` keeps
+   `convergenceModeEnabled=false` and removes the `org.kde.plasma.quicksetting.docked` quick setting
+   (Docked/Desktop convergence disabled). Phosh/Phoc/squeekboard were removed; KDE Plasma Mobile is
+   the live session.
+   - **Audio (speaker path):** `x400-audiod` (Android, AAudio) + `x400-pwbridge` (guest) +
+     `audioserver` with `x400-setvol` applying STREAM_MUSIC range/index. Speaker playback verified
+     live; microphone path still shows zero RMS / reconnect loops (WIP).
 7. Return path: `return_to_oneui.sh` (or holding Volume Up + Volume Down for 3 seconds) stops the
    session and restores SurfaceFlinger and `/dev` permissions (nothing on `/system` or `/vendor` is
    written). Full round-trip verification is pending.

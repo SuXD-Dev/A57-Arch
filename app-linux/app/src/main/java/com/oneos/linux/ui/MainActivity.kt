@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private var currentStatus: StageStatus = StageStatus()
     private var currentOptions: LinuxOptions = LinuxOptions()
-    private var pendingImportDistro: String = "plasma-mobile"
+    private var pendingImportDistro: String = "arch"
     private var busy: Boolean = false
 
     private val openDocumentLauncher = registerForActivityResult(
@@ -288,7 +288,9 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
             return
         }
         val distros = ImageCatalog.SUPPORTED_DISTROS.toTypedArray()
-        var chosen = distros.indexOf(currentStatus.distro).takeIf { it >= 0 } ?: 0
+        // A57-Arch: default new imports to Arch (the installed distro wins when present)
+        val preferred = currentStatus.distro.takeIf { it in ImageCatalog.SUPPORTED_DISTROS } ?: "arch"
+        var chosen = distros.indexOf(preferred).takeIf { it >= 0 } ?: 0
         AlertDialog.Builder(this)
             .setTitle(R.string.dialog_import_type_title)
             .setSingleChoiceItems(distros, chosen) { _, which -> chosen = which }
@@ -373,7 +375,7 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
         }
         val msg = getString(
             R.string.dialog_launch_message,
-            currentStatus.distro.ifBlank { "Linux" },
+            currentStatus.distroLabel.ifBlank { "Linux" },
             getString(currentOptions.desktopMode.labelRes),
             currentOptions.refreshHz,
             shareInfo,
@@ -688,7 +690,7 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
                 !st.imageExists -> getString(R.string.subtitle_no_image)
                 else -> getString(
                     R.string.subtitle_ready,
-                    st.distro.ifBlank { "Linux" },
+                    st.distroLabel.ifBlank { "Linux" },
                     st.imageFstype,
                     st.options.shareMode.envValue,
                 )

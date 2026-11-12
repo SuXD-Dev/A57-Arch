@@ -21,7 +21,7 @@ enum class DesktopMode(
     val label: String,
     @StringRes val labelRes: Int,
 ) {
-    PLASMA_MOBILE("plasma-mobile", "kde", "1", "KDE Plasma Mobile + DeX", R.string.de_plasma_mobile),
+    PLASMA_MOBILE("plasma-mobile", "kde", "1", "KDE Plasma Mobile", R.string.de_plasma_mobile),
     PLASMA_DESKTOP("kde-desktop", "kde", "0", "KDE Plasma Desktop", R.string.de_plasma_desktop),
     OMARCHY("omarchy", "omarchy", "0", "Omarchy A (labwc + Quickshell)", R.string.de_omarchy),
     COSMIC("cosmic", "cosmic", "0", "System76 COSMIC", R.string.de_cosmic);
@@ -41,6 +41,7 @@ enum class DesktopMode(
 
 enum class GpuMode(val envValue: String, val label: String, @StringRes val labelRes: Int) {
     AUTO("auto", "Automatic (device profile default)", R.string.gpu_auto),
+    RADV_XCLIPSE("radv-xclipse", "radv-xclipse + Zink (Samsung Xclipse)", R.string.gpu_radv_xclipse),
     TURNIP("turnip", "Turnip KGSL (Qualcomm Adreno)", R.string.gpu_turnip),
     HYBRIS("hybris", "libhybris (Mali / Adreno)", R.string.gpu_hybris),
     ZINK("zink", "Venus / Zink", R.string.gpu_zink),
@@ -77,7 +78,7 @@ data class LinuxOptions(
 
     companion object {
         val ALLOWED_HZ = setOf(60, 90, 120)
-        val ALLOWED_THERMAL = setOf(0, 70, 75, 78, 82, 85)
+        val ALLOWED_THERMAL = setOf(0, 70, 75, 78, 80, 82, 85)
 
         fun fromEnvMap(
             values: Map<String, String>,
