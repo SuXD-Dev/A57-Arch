@@ -152,3 +152,25 @@ repository; `switcher/patches/host_installd.txt` and the probe fixtures under
 `app-android/core/model/src/test/resources/` list interface facts (method
 names, transaction codes, build properties) read from phones for
 interoperability.
+
+## OneA57 — Galaxy A57 5G (SM-A576B)
+
+OneA57 is a community bring-up that boots Arch Linux ARM + KDE Plasma Mobile on
+the Galaxy A57 5G (`a57x`) from `/data/local/tmp`, without flashing any
+partition. It builds entirely on other people's work:
+
+- **[crisazas](https://github.com/crisazas)** — [OneOS Linux](https://github.com/crisazas/OneOS):
+  the GNU/Linux guest stack (`linux/`, `devices/`, session takeover, hardware
+  groups) that OneA57 is a bring-up fork of.
+- **[Fahad Ali Javed](https://github.com/fahadalijaved)** — [OneOS](https://github.com/fahadalijaved/OneOS):
+  the no-flash guest runtime and switcher engine this work builds on.
+- **DirtyFrag** — started the `A57-Arch` bring-up and tested it on the device.
+- **radv-xclipse** (Mesa 27.0.0-devel) — Vulkan driver for the Xclipse 550
+  (`radv-xclipse` v1.9.5) used with Mesa Zink for OpenGL/EGL.
+- **KDE Plasma Mobile & KWin**, **Arch Linux ARM**, **Mesa**, and the
+  open-source projects listed above.
+- **OneA57 Contributors** — device profile, rootfs packaging, session and
+  display bring-up, OneA57 app and release tooling.
+
+OneA57 is a community port; it is not affiliated with or supported by Samsung,
+Google, AMD, KDE, Arch Linux, or the OneOS maintainers.
