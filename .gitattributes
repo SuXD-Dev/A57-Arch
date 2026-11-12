@@ -5,3 +5,7 @@ switcher/patches/fold8-coloros/systemui.patch whitespace=-blank-at-eol
 # must not turn them into CRLF files (mksh treats the carriage return as part
 # of shell keywords and the guest takeover dies before zygote starts).
 *.sh text eol=lf
+
+# The guarded placeholder jar is hashed byte-for-byte by oneos_switch.sh (guards.txt).
+devices/a57/overlays/services_patched.jar -text
+devices/a57/overlays/guards.txt -text

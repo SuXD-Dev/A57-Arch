@@ -61,10 +61,39 @@ flash, mount or modify `/system`, `/vendor` or any partition.
   `nsenter`, `losetup`, `tar`, `gzip`, `setsid`, `taskset`, `chrt`, `ionice`.
 
 ## Bring-up status
-1. Rootfs: Arch Linux ARM aarch64 + Plasma Mobile built natively in an on-device chroot, with
-   `radv-xclipse` inside the image. Packed as direct-RW ext4 `system.raw`.
-2. GPU smoke test inside chroot: `vulkaninfo --summary` (expect RADV on Xclipse 550) and
-   `eglinfo -B` with `MESA_LOADER_DRIVER_OVERRIDE=zink`.
-3. Session: `DISPLAY_BACKEND=wlhost` + `GPU_BACKEND=radv-xclipse`, Xwayland via KWin.
-4. Return path: `return_to_oneui.sh` stops the session and restores SurfaceFlinger and `/dev`
-   permissions (nothing on `/system` or `/vendor` is written).
+1. Device profile: `devices/a57/device.env` and this file; `sh linux/common/check-device.sh --all`
+   passes. Group selection: `input shortcuts user sensors` (audio, camera, and radio are excluded
+   for now; `mobile-config-firefox` is skipped in v1).
+2. Rootfs: Arch Linux ARM aarch64 + KDE Plasma Mobile built natively on the phone in an in-device
+   chroot (`devices/a57/ondevice/ondevice-build.sh`, no QEMU), 705 packages. Built-in pinned
+   `radv-xclipse` v1.9.5 (Mesa 27.0.0-devel, commit `1fb017b`). Packed as direct-RW ext4
+   `/data/local/tmp/oneos/system.raw` (10,737,418,240 bytes, ~5.1 GiB on disk; SHA-256
+   `628f16f6ee148922af91fe8fa09bbfe52323f5964c293b10b52834a4c7c32f0d`), with `rootfs.id` and
+   `rootfs.distro=plasma-mobile`.
+3. GPU smoke test inside the chroot passed: `vulkaninfo --summary` reports
+   `AMD Radeon Graphics (RADV TRITON)` (vendor `0x144d`, device `0x3300100`) via
+   `/dev/dri/renderD128`; `eglinfo -B` with `MESA_LOADER_DRIVER_OVERRIDE=zink` reports EGL 1.5,
+   GL 4.6, and GLES 3.2. Relevant packages: kwin 6.8.4-3, plasma-mobile 6.8.4-1,
+   xorg-xwayland 26.1.0-1, mesa 1:26.3.3-1, kscreen 6.8.4-1.
+4. Deploy: `deploy.sh --device a57 --distro plasma-mobile --scripts-only --allow-unstamped` stages
+   the switcher, `linux/`, xclipse, session modules, selected groups, `distro.env`, `system.raw`,
+   `rootfs.id`, and `rootfs.distro` under `/data/local/tmp/oneos`. `devices/a57/overlays/`
+   holds small preflight placeholders (`services_patched.jar`, `guards.txt`) required by
+   `oneos_switch.sh`; the Linux guest never loads the jar.
+5. Session launch succeeds: `oneos_switch.sh` logs `=== TAKEOVER LAUNCHED SUCCESSFULLY ===`;
+   `guest_start.sh` starts; KWin (`--virtual --xwayland --width 1080 --height 2340`), Plasma Mobile
+   shell, `plasma-keyboard`, `kded6`, PipeWire/WirePlumber, D-Bus, `systemd --user`, and
+   `oneos-privd` run. `kscreen-doctor -o` shows `Virtual-0` active mode `1080x2340@119.94`, scale 3
+   (logical `360x780`), with `kwinoutputconfig.json` persisted in the rootfs.
+6. **Display output is currently black (WIP).** `display.log` shows `vulkan up: swapchain 5 images
+   2340x1080 format 37` and `vulkan import 2112x1320 BGRA linear (path=vkCmdBlitImage)`, followed by
+   repeated `vkAllocateMemory(vk.dev, &mai, NULL, &fb->mem) = -13` (`VK_ERROR_UNKNOWN`). `capture.log`
+   shows KWin's PipeWire stream negotiated at `2112x1320` (BGRA, dma-buf) while the active output mode
+   is `1080x2340`. Since dma-buf frames have no CPU fallback path, nothing is presented. Fixing the
+   stream/output size mismatch is the open bring-up task.
+7. Return path: `return_to_oneui.sh` (or holding Volume Up + Volume Down for 3 seconds) stops the
+   session and restores SurfaceFlinger and `/dev` permissions (nothing on `/system` or `/vendor` is
+   written). Full round-trip verification is pending.
+
+For the complete A57-Arch documentation, see [docs/README.md](../../docs/README.md) (with
+translations linked there).
