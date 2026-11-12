@@ -408,7 +408,7 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
   border-radius: var(--md-sys-shape-corner-full);
   background: var(--md-sys-color-primary-container);
   color: var(--md-sys-color-on-primary-container);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
@@ -717,6 +717,27 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
 }
 .lang-btn[aria-pressed="true"]:active { border-radius: var(--md-sys-shape-corner-m); }
 
+/* Disabled / unavailable controls (M3: 38% content, no state layer, no motion).
+   Placed after the enabled state rules so equal specificity resolves here. */
+.btn:disabled, .btn[aria-disabled="true"],
+.icon-btn:disabled, .icon-btn[aria-disabled="true"],
+.lang-btn:disabled, .lang-btn[aria-disabled="true"],
+.copy-btn:disabled, .copy-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: var(--md-sys-state-disabled-opacity);
+  box-shadow: none;
+  transition: none;
+}
+.btn:disabled, .btn[aria-disabled="true"],
+.icon-btn:disabled, .icon-btn[aria-disabled="true"],
+.lang-btn:disabled, .lang-btn[aria-disabled="true"] {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+.btn:disabled::before, .btn[aria-disabled="true"]::before,
+.icon-btn:disabled::before, .icon-btn[aria-disabled="true"]::before { opacity: 0; }
+.btn:disabled .icon, .btn[aria-disabled="true"] .icon { transform: none; }
+.copy-btn--label:disabled:hover, .copy-btn--label[aria-disabled="true"]:hover { background: transparent; }
+
 /* Panels (contained groups with a real reason) */
 .panel {
   display: flex;
@@ -853,7 +874,7 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -891,6 +912,7 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
   transition: background-color var(--md-sys-motion-effects-fast), color var(--md-sys-motion-effects-fast);
 }
 .copy-btn--label:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent); }
+.copy-btn--label:active { background: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent); }
 .copy-btn--label .icon { width: 18px; height: 18px; }
 .copy-btn--label.is-copied { color: var(--md-sys-color-success); }
 
