@@ -20,6 +20,14 @@ Arch Linux direto no SM-A576B, testado no próprio Device com DirtyFrag [WIP].
 > [!WARNING]
 > Experimental / work in progress. Everything is written under `/data/local/tmp`; nothing on `/system`, `/vendor`, or any partition is modified. Read [SECURITY.md](SECURITY.md) before enabling write access to One UI storage.
 
+## Download
+
+Public builds are published on **[GitHub Releases](https://github.com/SuXD-Dev/A57-Arch/releases)**. Each release ships `onea57.apk`, the A57 runtime bundle (`onea57-a57-stage-v*.tar.gz`), and the Arch Linux + KDE Plasma Mobile rootfs split into `.ext4.gz.part-NNN` files with a `.manifest.json` (every part is below GitHub's 2 GiB per-asset limit and has its own SHA-256).
+
+**No PC needed:** install `onea57.apk` on the Galaxy A57 5G, open **OneA57**, tap **Download image from Releases / URL** -> **Browse GitHub Releases**, and pick the A57 image. The app downloads the runtime, all image parts and the manifest, verifies every SHA-256, installs to `/data/local/tmp/oneos/system.raw`, and never flashes a partition.
+
+Maintainers: see [docs/RELEASES.md](docs/RELEASES.md) ([Português](docs/RELEASES.pt-BR.md)) for the packaging script and publish checklist.
+
 ## Documentation
 
 **Read the full OneA57 README:**

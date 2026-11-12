@@ -16,6 +16,7 @@ Standalone One UI (OneUIProject SESL, Maven Central — zero private tokens requ
 - **Image import & remote download:**
   - Import local `.ext4` / `.erofs` / `.gz` images via Android SAF with streaming decompression and SHA-256 verification.
   - Browse GitHub Releases (`SuXD-Dev/A57-Arch`) or enter a direct HTTPS URL to download and install images into `/data/local/tmp/oneos/system.raw`.
+  - **Split images for public releases:** release assets named `<base>.ext4.gz.part-NNN` are grouped with `<base>.manifest.json`. The app downloads the manifest and every part in order, verifies each part's size and SHA-256, streams the parts through `GZIPInputStream`, and verifies the final uncompressed `system.raw` size and SHA-256 before installing. Single `.ext4.gz` assets remain supported. Release packaging lives in [`scripts/pack-onea57-release.py`](../scripts/pack-onea57-release.py); see [`docs/RELEASES.md`](../docs/RELEASES.md).
 - **Logs & maintenance:** Built-in One UI log viewer (`takeover.log`, `session-inner.log`, `kwin.log`, `oneos-dex-session.log`, `gpu-choice.txt`, `system.fsck.log`) and safe persistence reset (`persist-reset.sh`).
 
 ## Brand assets

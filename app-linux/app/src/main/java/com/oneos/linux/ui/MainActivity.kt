@@ -601,11 +601,7 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
                     progressBar.isIndeterminate = true
                     operationStatus.text = getString(R.string.status_downloading_image, entry.name)
                 }
-                val out = ImageDownloader.downloadImage(
-                    url = entry.downloadUrl,
-                    destFile = tmpFile,
-                    gunzip = entry.isGzipped,
-                ) { downloaded, total ->
+                val onProgress: (Long, Long) -> Unit = { downloaded, total ->
                     runOnUiThread {
                         if (total > 0) {
                             val pct = ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
@@ -626,6 +622,16 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
                             )
                         }
                     }
+                }
+                val out = if (entry.isMultipart) {
+                    ImageDownloader.downloadMultipartImage(entry, tmpFile, onProgress)
+                } else {
+                    ImageDownloader.downloadImage(
+                        url = entry.downloadUrl,
+                        destFile = tmpFile,
+                        gunzip = entry.isGzipped,
+                        onProgress = onProgress,
+                    )
                 }
                 runOnUiThread {
                     progressBar.isIndeterminate = true

@@ -18,6 +18,16 @@
 
 ---
 
+## Download
+
+Public builds are published on **[GitHub Releases](https://github.com/SuXD-Dev/A57-Arch/releases)**. A release contains the APK (`onea57.apk`), the A57 runtime bundle, and the rootfs split into gzipped parts (`*.ext4.gz.part-NNN`) plus a manifest with every SHA-256.
+
+**No PC needed:** install `onea57.apk`, open **OneA57**, tap **Download image from Releases / URL** -> **Browse GitHub Releases**, and choose the A57 image. The app downloads the runtime, all parts and the manifest, verifies each part and the final image SHA-256, and installs to `/data/local/tmp/oneos/system.raw` without flashing anything.
+
+Packaging and publishing instructions: [RELEASES.md](RELEASES.md) ([Português](RELEASES.pt-BR.md)).
+
+---
+
 ## Project Status (A57 bring-up)
 
 | Area | Status |

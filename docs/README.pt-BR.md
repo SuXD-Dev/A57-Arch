@@ -18,6 +18,16 @@ O **OneA57** é a família de ROMs alternativas — **Arch Linux**, **AxionAOSP*
 
 ---
 
+## Download
+
+As builds públicas são publicadas no **[GitHub Releases](https://github.com/SuXD-Dev/A57-Arch/releases)**. Cada release traz o APK (`onea57.apk`), o runtime do A57 e o rootfs dividido em partes gzip (`*.ext4.gz.part-NNN`) com um manifesto contendo todos os SHA-256.
+
+**Sem PC:** instale o `onea57.apk`, abra o **OneA57**, toque em **Baixar imagem do Releases / URL** -> **GitHub Releases** e escolha a imagem do A57. O app baixa o runtime, todas as partes e o manifesto, confere o SHA-256 de cada parte e da imagem final, e instala em `/data/local/tmp/oneos/system.raw` sem gravar/flashar nenhuma partição.
+
+Empacotamento e publicação: [RELEASES.pt-BR.md](RELEASES.pt-BR.md) ([English](RELEASES.md)).
+
+---
+
 ## Estado do projeto (bring-up do A57)
 
 | Área | Estado |
