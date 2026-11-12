@@ -1,2 +1,51 @@
 # A57-Arch
-Arch Linux direto no SM-A576B, testado no proprio Device com DirtyFrag [WIP]
+
+**Arch Linux + KDE Plasma Mobile on the Samsung Galaxy A57 5G (`SM-A576B`) — without flashing.**
+
+Arch Linux direto no SM-A576B, testado no próprio Device com DirtyFrag [WIP].
+
+<p align="center">
+  <img alt="Status: Work in progress" src="https://img.shields.io/badge/status-work%20in%20progress-orange?style=flat-square&labelColor=2B3445">
+  <img alt="Arch Linux ARM" src="https://img.shields.io/badge/Arch%20Linux%20ARM-aarch64-1793D1?style=flat-square&labelColor=2B3445">
+  <img alt="KDE Plasma Mobile" src="https://img.shields.io/badge/KDE-Plasma%20Mobile-1D99F3?style=flat-square&labelColor=2B3445">
+  <img alt="GPU: radv-xclipse + Zink" src="https://img.shields.io/badge/GPU-radv--xclipse%20%2B%20Zink-10B981?style=flat-square&labelColor=2B3445">
+  <img alt="Root: KernelSU" src="https://img.shields.io/badge/root-KernelSU-1C5FD6?style=flat-square&labelColor=2B3445">
+  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-64748B?style=flat-square&labelColor=2B3445">
+</p>
+
+A57-Arch is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) that boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver and Mesa **Zink** for OpenGL/EGL — on One UI's kernel, from `/data/local/tmp/oneos/system.raw`, with **no partition flashing** and One UI left intact.
+
+> [!WARNING]
+> Experimental / work in progress. Everything is written under `/data/local/tmp`; nothing on `/system`, `/vendor`, or any partition is modified. Read [SECURITY.md](SECURITY.md) before enabling write access to One UI storage.
+
+## Documentation
+
+**Read the full A57-Arch README:**
+
+- 🇬🇧 [English — docs/README.md](docs/README.md)
+- 🇧🇷 [Português (Brasil) — docs/README.pt-BR.md](docs/README.pt-BR.md)
+- 🇪🇸 [Español — docs/README.es.md](docs/README.es.md)
+- 🇨🇳 [简体中文 — docs/README.zh-CN.md](docs/README.zh-CN.md)
+- 🇷🇺 [Русский — docs/README.ru.md](docs/README.ru.md)
+
+More documents:
+
+- [devices/a57/HARDWARE.md](devices/a57/HARDWARE.md) — Galaxy A57 5G hardware notes and bring-up status
+- [docs/linux/README.md](docs/linux/README.md) — OneOS Linux stack guide
+- [docs/UPSTREAM_LINUX_README.md](docs/UPSTREAM_LINUX_README.md) — original OneOS Linux README (Galaxy S25 / X400 reference)
+- [CREDITS.md](CREDITS.md) — credits and third-party licenses
+- [LICENSE](LICENSE) — Apache-2.0
+
+## At a glance
+
+| Area | Status |
+| --- | --- |
+| Device profile | `devices/a57/device.env` — wlhost, `radv-xclipse`, 1080x2340@120, scale 3 |
+| Rootfs | Arch Linux ARM + KDE Plasma Mobile, built natively on the phone; 705 packages, 10 GB ext4 image |
+| GPU | `radv-xclipse` v1.9.5 (Mesa 27.0.0-devel) Vulkan + Zink OpenGL/EGL on Xclipse 550 |
+| Session | KWin 6.8.4 virtual + Xwayland, Plasma Mobile shell, D-Bus/systemd/user, `oneos-privd` |
+| Display output | Work in progress — black screen due to a 2112x1320 vs 1080x2340 stream/mode mismatch (`vkAllocateMemory -13`) |
+| Hardware groups | `input`, `shortcuts`, `user`, `sensors`; audio/camera/radio not yet |
+| Return to One UI | `return_to_oneui.sh` or Volume Up + Volume Down for 3 s (round-trip verification pending) |
+
+Built on **[crisazas/OneOS](https://github.com/crisazas/OneOS)**, with thanks to **DirtyFrag** for starting `A57-Arch` and to the upstream OneOS / radv-xclipse / KDE / Arch Linux ARM projects. See [CREDITS.md](CREDITS.md).
