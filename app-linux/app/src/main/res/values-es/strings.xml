@@ -1,6 +1,6 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OneOS Arch</string>
+    <string name="app_name">OneA57</string>
     <string name="subtitle_checking">Verificando estado de Linux…</string>
     <string name="btn_launch_linux">Iniciar Linux</string>
     <string name="btn_launching">Iniciando Linux…</string>

@@ -1,4 +1,4 @@
-package com.oneos.linux.ui
+﻿package com.oneos.linux.ui
 
 import android.content.Intent
 import android.net.Uri
@@ -288,7 +288,7 @@ class MainActivity : AppCompatActivity(), MainPreferencesFragment.HostCallbacks 
             return
         }
         val distros = ImageCatalog.SUPPORTED_DISTROS.toTypedArray()
-        // A57-Arch: default new imports to Arch (the installed distro wins when present)
+        // OneA57: default new imports to Arch (the installed distro wins when present)
         val preferred = currentStatus.distro.takeIf { it in ImageCatalog.SUPPORTED_DISTROS } ?: "arch"
         var chosen = distros.indexOf(preferred).takeIf { it >= 0 } ?: 0
         AlertDialog.Builder(this)

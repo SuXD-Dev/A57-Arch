@@ -1,4 +1,4 @@
-# A57-Arch — Arch Linux + KDE Plasma Mobile на Galaxy A57 5G
+# OneA57 — Arch Linux + KDE Plasma Mobile на Galaxy A57 5G
 
 **Языки:** [English](README.md) · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · **Русский**
 
@@ -11,10 +11,10 @@
   <img alt="Лицензия: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-64748B?style=flat-square&labelColor=2B3445">
 </p>
 
-**A57-Arch** — это форк [OneOS Linux](https://github.com/crisazas/OneOS) для первичного запуска (bring-up) на **Samsung Galaxy A57 5G (`SM-A576B`, Exynos `s5e8865`, Xclipse 550)**. Он загружает полноценный **Arch Linux ARM (aarch64)** с **KDE Plasma Mobile** — используя драйвер Vulkan **radv-xclipse** и **Zink** из Mesa для OpenGL/EGL — прямо поверх ядра One UI, из ext4-образа в `/data/local/tmp/oneos/system.raw`, **без прошивки каких-либо разделов и без изменения загрузочных образов Android**. One UI остаётся нетронутой, и в неё можно вернуться в любой момент.
+**OneA57** — это семейство ROM OneA57 для **Samsung Galaxy A57 5G (`SM-A576B`, Exynos `s5e8865`, Xclipse 550)**. Первая ROM — это форк [OneOS Linux](https://github.com/crisazas/OneOS) для первичного запуска (bring-up), который загружает полноценный **Arch Linux ARM (aarch64)** с **KDE Plasma Mobile** — используя драйвер Vulkan **radv-xclipse** и **Zink** из Mesa для OpenGL/EGL — прямо поверх ядра One UI, из ext4-образа в `/data/local/tmp/oneos/system.raw`, **без прошивки каких-либо разделов и без изменения загрузочных образов Android**. One UI остаётся нетронутой, и в неё можно вернуться в любой момент.
 
 > [!WARNING]
-> **Экспериментальное ПО.** A57-Arch работает от имени root, выполняя передачу контейнера на месте (in-place) поверх ядра One UI. Перед тестированием обязательно сделайте резервную копию данных. По умолчанию внутреннее хранилище One UI монтируется только для чтения. Проект никак не связан с Samsung, Google или AMD и не поддерживается ими. Перед включением записи в `/mnt/oneui` прочитайте [SECURITY.md](../SECURITY.md).
+> **Экспериментальное ПО.** OneA57 работает от имени root, выполняя передачу контейнера на месте (in-place) поверх ядра One UI. Перед тестированием обязательно сделайте резервную копию данных. По умолчанию внутреннее хранилище One UI монтируется только для чтения. Проект никак не связан с Samsung, Google или AMD и не поддерживается ими. Перед включением записи в `/mnt/oneui` прочитайте [SECURITY.md](../SECURITY.md).
 
 ---
 

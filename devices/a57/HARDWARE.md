@@ -78,7 +78,7 @@ flash, mount or modify `/system`, `/vendor` or any partition.
 4. Deploy: `deploy.sh --device a57 --distro plasma-mobile --scripts-only --allow-unstamped` stages
    the switcher, `linux/`, xclipse, session modules, selected groups, `distro.env`, `system.raw`,
    `rootfs.id`, and `rootfs.distro` under `/data/local/tmp/oneos`. On `radv-xclipse` devices the
-   `arch` distro profile (used by `deploy.sh`, `pack-stage.sh`, and the OneOS Arch app) emits
+   `arch` distro profile (used by `deploy.sh`, `pack-stage.sh`, and the OneA57 app) emits
    `ONEOS_DE=kde`, `ONEOS_PLASMA_MOBILE=1`, `ONEOS_VULKAN_ICD` and `ONEOS_MAXFR=120`; `pack-stage.sh`
    bundles the `xclipse/` runtime and `x400-setvol` for zero-PC installs. `devices/a57/overlays/`
    holds small preflight placeholders (`services_patched.jar`, `guards.txt`) required by
@@ -102,5 +102,5 @@ flash, mount or modify `/system`, `/vendor` or any partition.
    session and restores SurfaceFlinger and `/dev` permissions (nothing on `/system` or `/vendor` is
    written). Full round-trip verification is pending.
 
-For the complete A57-Arch documentation, see [docs/README.md](../../docs/README.md) (with
+For the complete OneA57 documentation, see [docs/README.md](../../docs/README.md) (with
 translations linked there).

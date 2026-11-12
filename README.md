@@ -1,8 +1,10 @@
-# A57-Arch
-
-**Arch Linux + KDE Plasma Mobile on the Samsung Galaxy A57 5G (`SM-A576B`) — without flashing.**
-
-Arch Linux direto no SM-A576B, testado no próprio Device com DirtyFrag [WIP].
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/banner-dark-2x.png">
+    <source media="(prefers-color-scheme: light)" srcset="images/banner-light-2x.png">
+    <img src="images/banner-light-2x.png" width="100%" alt="OneOS: another Android, next to One UI. Nothing flashed. Switch from an app, come back the same way. A One UI phone and a OneOS foldable, with arrows going both ways.">
+  </picture>
+</p>
 
 <p align="center">
   <img alt="Status: Work in progress" src="https://img.shields.io/badge/status-work%20in%20progress-orange?style=flat-square&labelColor=2B3445">
@@ -13,14 +15,14 @@ Arch Linux direto no SM-A576B, testado no próprio Device com DirtyFrag [WIP].
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-64748B?style=flat-square&labelColor=2B3445">
 </p>
 
-A57-Arch is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) that boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver and Mesa **Zink** for OpenGL/EGL — on One UI's kernel, from `/data/local/tmp/oneos/system.raw`, with **no partition flashing** and One UI left intact.
+Arch Linux direto no SM-A576B, testado no próprio Device com DirtyFrag [WIP].
 
 > [!WARNING]
 > Experimental / work in progress. Everything is written under `/data/local/tmp`; nothing on `/system`, `/vendor`, or any partition is modified. Read [SECURITY.md](SECURITY.md) before enabling write access to One UI storage.
 
 ## Documentation
 
-**Read the full A57-Arch README:**
+**Read the full OneA57 README:**
 
 - 🇬🇧 [English — docs/README.md](docs/README.md)
 - 🇧🇷 [Português (Brasil) — docs/README.pt-BR.md](docs/README.pt-BR.md)
@@ -48,4 +50,8 @@ More documents:
 | Hardware groups | `audio`, `input`, `shortcuts`, `radio`, `user`, `sensors`. Speaker playback working (`x400-audiod` + `x400-pwbridge` + `audioserver`); microphone still WIP; camera excluded for now |
 | Return to One UI | `return_to_oneui.sh` or Volume Up + Volume Down for 3 s (round-trip verification pending) |
 
-Built on **[crisazas/OneOS](https://github.com/crisazas/OneOS)**, with thanks to **DirtyFrag** for starting `A57-Arch` and to the upstream OneOS / radv-xclipse / KDE / Arch Linux ARM projects. See [CREDITS.md](CREDITS.md).
+## OneA57
+
+**OneA57** is the OneA57 family of alternative ROMs for the **Samsung Galaxy A57 5G (`SM-A576B`)**. This first ROM is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) that boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver and Mesa **Zink** for OpenGL/EGL — on One UI's kernel, from `/data/local/tmp/oneos/system.raw`, with **no partition flashing** and One UI left intact.
+
+Built on **[crisazas/OneOS](https://github.com/crisazas/OneOS)** and **[OneOS](https://github.com/fahadalijaved/OneOS)**, with thanks to **DirtyFrag** for starting `A57-Arch` and to the upstream OneOS / radv-xclipse / KDE / Arch Linux ARM projects. See [CREDITS.md](CREDITS.md).

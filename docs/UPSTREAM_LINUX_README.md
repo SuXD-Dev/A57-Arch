@@ -1,7 +1,7 @@
 # OneOS Linux (upstream README, archived)
 
 > [!NOTE]
-> This is the original upstream OneOS Linux README, kept for reference (S25 / X400 support and generic OneOS Linux documentation). For the Galaxy A57 5G (`SM-A576B`) port, see the [A57-Arch README](README.md) and the [translations](README.md#languages).
+> This is the original upstream OneOS Linux README, kept for reference (S25 / X400 support and generic OneOS Linux documentation). For the Galaxy A57 5G (`SM-A576B`) port, see the [OneA57 README](README.md) and the [translations](README.md#languages).
 
 <p align="center">
   <img alt="Status: Prerelease" src="https://img.shields.io/badge/status-prerelease-5B3FCB?style=flat-square&labelColor=2B3445">

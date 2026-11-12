@@ -1,4 +1,4 @@
-# A57-Arch — Arch Linux + KDE Plasma Mobile on the Galaxy A57 5G
+# OneA57 — Arch Linux + KDE Plasma Mobile on the Galaxy A57 5G
 
 **Languages:** **English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md)
 
@@ -11,10 +11,10 @@
   <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-64748B?style=flat-square&labelColor=2B3445">
 </p>
 
-**A57-Arch** is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) for the **Samsung Galaxy A57 5G (`SM-A576B`, Exynos `s5e8865`, Xclipse 550)**. It boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver with Mesa **Zink** for OpenGL/EGL — directly on One UI's kernel, from an ext4 image in `/data/local/tmp/oneos/system.raw`, **without flashing any partition or modifying Android boot images**. One UI remains intact and can be returned to on demand.
+**OneA57** is the OneA57 ROM family for the **Samsung Galaxy A57 5G (`SM-A576B`, Exynos `s5e8865`, Xclipse 550)**. This first ROM is a bring-up fork of [OneOS Linux](https://github.com/crisazas/OneOS) that boots a full **Arch Linux ARM (aarch64)** with **KDE Plasma Mobile** — using the **radv-xclipse** Vulkan driver with Mesa **Zink** for OpenGL/EGL — directly on One UI's kernel, from an ext4 image in `/data/local/tmp/oneos/system.raw`, **without flashing any partition or modifying Android boot images**. One UI remains intact and can be returned to on demand.
 
 > [!WARNING]
-> **Experimental software.** A57-Arch operates as root to perform an in-place container handoff on One UI's kernel. Always back up your data before testing. By default One UI internal storage is mounted read-only. Nothing here is affiliated with or supported by Samsung, Google, or AMD. Read [SECURITY.md](../SECURITY.md) before enabling write access to `/mnt/oneui`.
+> **Experimental software.** OneA57 operates as root to perform an in-place container handoff on One UI's kernel. Always back up your data before testing. By default One UI internal storage is mounted read-only. Nothing here is affiliated with or supported by Samsung, Google, or AMD. Read [SECURITY.md](../SECURITY.md) before enabling write access to `/mnt/oneui`.
 
 ---
 
