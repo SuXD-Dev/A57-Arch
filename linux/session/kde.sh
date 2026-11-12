@@ -205,7 +205,7 @@ UDEVR
   fi
   as_user sh -c "${MOBILE_UNSET}exec $KWIN --drm $KWIN_LOCK_FLAG --xwayland --socket wayland-x400 > /tmp/kwin.log 2>&1" &
 else
-  as_user sh -c "${MOBILE_UNSET}exec $KWIN --virtual --no-lockscreen --width $DISP_W --height $DISP_H --socket wayland-x400 > /tmp/kwin.log 2>&1" &
+  as_user sh -c "${MOBILE_UNSET}exec $KWIN --virtual --xwayland --no-lockscreen --width $DISP_W --height $DISP_H --socket wayland-x400 > /tmp/kwin.log 2>&1" &
 fi
 n=0; while [ $n -lt 50 ] && [ ! -S "$XDG_RUNTIME_DIR/wayland-x400" ]; do sleep 0.2; n=$((n + 1)); done
 [ "${DISPLAY_BACKEND:-wlhost}" = drm ] && [ -S "$XDG_RUNTIME_DIR/wayland-x400" ] && : > /tmp/linux-drm-ready
@@ -291,6 +291,16 @@ else
       n=$((n + 1)); sleep 0.5
     done
     echo "x400: output mode $(as_user kscreen-doctor -o 2>/dev/null | grep -a Modes | grep -a -o '[0-9x]*@[0-9.]*[^ ]*[*]' | head -1) after $n retries" >> /tmp/gpu-choice.txt
+  fi
+  # Virtual/wlhost output: apply the panel's logical scale (e.g. 3 -> 360x780 logical points on
+  # a 1080x2340 mode) so Plasma Mobile renders at phone density. KScreen persists it in
+  # kwinoutputconfig.json, so later launches start at the right scale.
+  VSCALE=${ONEOS_SCALE:-${DISPLAY_SCALE_PLASMA:-}}
+  case "$VSCALE" in ''|*[!0-9.]*) VSCALE="" ;; esac
+  if [ -n "$VSCALE" ] && [ "$VSCALE" != 1 ] && command -v kscreen-doctor >/dev/null 2>&1; then
+    as_user kscreen-doctor "output.1.scale.${VSCALE}" >> /tmp/hz.log 2>&1 || true
+    sleep 0.3
+    echo "oneos: virtual output scale ${VSCALE} -> $(as_user kscreen-doctor -o 2>/dev/null | grep -a -m1 -E 'Scale|Geometry' | tr -s ' ')" >> /tmp/gpu-choice.txt
   fi
 fi
 

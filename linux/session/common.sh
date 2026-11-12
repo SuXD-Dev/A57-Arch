@@ -163,6 +163,21 @@ zink_env() {
   unset LIBGL_ALWAYS_SOFTWARE EGL_PLATFORM
 }
 
+radv_xclipse_env() {
+  unset VK_LAYER_PATH VK_INSTANCE_LAYERS LIBGL_DRIVERS_PATH __EGL_VENDOR_LIBRARY_FILENAMES GBM_BACKEND GBM_BACKENDS_PATH
+  unset HYBRIS_LIBGLESV1 HYBRIS_LIBGLESV2 LIBEGL LIBGLESV2 HYBRIS_LD_LIBRARY_PATH KWIN_PERSISTENT_VBO KWIN_NO_TIMER_QUERY KWIN_DISABLE_VULKAN QT_OPENGL
+  unset LIBGL_ALWAYS_SOFTWARE EGL_PLATFORM
+  # radv-xclipse glibc Vulkan ICD for Samsung Xclipse (opens /dev/dri/renderD128 directly).
+  # VK_DRIVER_FILES is the current loader variable; VK_ICD_FILENAMES is kept for older tools.
+  export VK_DRIVER_FILES=${GPU_VK_ICD:-/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json}
+  export VK_ICD_FILENAMES="$VK_DRIVER_FILES"
+  # OpenGL/EGL (KWin, Xwayland apps, GL apps) goes through Mesa Zink on top of RADV.
+  export MESA_LOADER_DRIVER_OVERRIDE=zink GALLIUM_DRIVER=zink __GLX_VENDOR_LIBRARY_NAME=mesa
+  # QtQuick/Kirigami apps may render with native RADV Vulkan (set ONEOS_QSG_RHI_BACKEND=opengl to force Zink).
+  export QSG_RHI_BACKEND=${ONEOS_QSG_RHI_BACKEND:-vulkan}
+  export MOZ_ENABLE_WAYLAND=1 MOZ_USE_XINPUT2=1 MOZ_DISABLE_RDD_SANDBOX=1
+}
+
 turnip_env() {
   unset VK_LAYER_PATH VK_INSTANCE_LAYERS LD_LIBRARY_PATH LIBGL_DRIVERS_PATH __EGL_VENDOR_LIBRARY_FILENAMES GBM_BACKEND GBM_BACKENDS_PATH
   unset HYBRIS_LIBGLESV1 HYBRIS_LIBGLESV2 LIBEGL LIBGLESV2 HYBRIS_LD_LIBRARY_PATH KWIN_PERSISTENT_VBO KWIN_NO_TIMER_QUERY KWIN_DISABLE_VULKAN QT_OPENGL
@@ -186,6 +201,7 @@ sw_env() {
 GPU_USED=sw
 case "${ONEOS_GPU:-auto}" in
   sw) sw_env ;;
+  radv-xclipse) radv_xclipse_env; GPU_USED=radv-xclipse ;;
   turnip) turnip_env; GPU_USED=turnip ;;
   hybris) hybris_env; GPU_USED=hybris ;;
   zink) zink_env; GPU_USED=zink ;;
@@ -203,6 +219,14 @@ case "${ONEOS_GPU:-auto}" in
         GPU_USED=hybris
       fi
     fi
+    if [ "$GPU_USED" = sw ] && [ "${GPU_BACKEND:-}" = radv-xclipse ] && [ -e /dev/dri/renderD128 ]; then
+      radv_xclipse_env
+      if as_user timeout 15 vulkaninfo --summary > /tmp/vkprobe.log 2>&1 && grep -q -i -E 'radv|xclipse' /tmp/vkprobe.log; then
+        GPU_USED=radv-xclipse
+      else
+        sw_env
+      fi
+    fi
     if [ "$GPU_USED" = sw ] && [ -S /tmp/.virgl_test ]; then
       zink_env
       as_user timeout 40 eglinfo -B > /tmp/eglprobe.log 2>&1
@@ -217,7 +241,7 @@ case "${ONEOS_GPU:-auto}" in
 esac
 
 echo "oneos-linux: desktop GPU = $GPU_USED (distro=${ONEOS_DISTRO:-unknown}, icd=$VK_DRIVER_FILES)" > /tmp/gpu-choice.txt
-if [ "$GPU_USED" = zink ]; then
+if [ "$GPU_USED" = zink ] || [ "$GPU_USED" = radv-xclipse ]; then
   as_user timeout 40 vulkaninfo > /tmp/vulkaninfo.log 2>&1
   { echo "== vulkan dma-buf extensions"; grep -o -E 'VK_(KHR_external_memory_fd|EXT_external_memory_dma_buf|EXT_queue_family_foreign|EXT_image_drm_format_modifier|KHR_external_semaphore_fd)' /tmp/vulkaninfo.log | sort -u; echo "== end"; } >> /tmp/gpu-choice.txt
 fi

@@ -109,6 +109,12 @@ ONEOS_NEED_SYNCFD_SHIM=0"
     *) echo "unknown distro: $DISTRO" >&2; exit 2 ;;
 esac
 
+# radv-xclipse backend: tell the session which ICD to use (GPU_VK_ICD comes from device.env)
+if [ "${GPU_BACKEND:-}" = radv-xclipse ] && [ -n "${GPU_VK_ICD:-}" ]; then
+    DISTRO_ENV="$DISTRO_ENV
+ONEOS_VULKAN_ICD=$GPU_VK_ICD"
+fi
+
 VT=${ONEOS_VT:-${X400_VT:-$ROOT/out/venus-build-import/virgl_test_server}}
 [ -f "$VT" ] || VT="$ROOT/out/venus-build/virgl_test_server"
 REQ_BINS="$BINS/keys $BINS/pend $BINS/x400_kwin_input.so $BINS/libVkLayer_x400_drmid.so $BINS/VkLayer_x400_drmid.json"
@@ -121,7 +127,7 @@ REQ_HOST=""
 if [ "${DISPLAY_BACKEND:-wlhost}" != drm ]; then
     REQ_HOST="$REQ_HOST $ROOT/out/display/x400-display.dex $ROOT/out/display/libx400display.so"
 fi
-if [ "${GPU_BACKEND:-venus}" != turnip ] && [ "${GPU_BACKEND:-venus}" != hybris ] && [ "${GPU_BACKEND:-venus}" != hybris-mali ] && [ "${GPU_BACKEND:-venus}" != hybris-adreno ]; then
+if [ "${GPU_BACKEND:-venus}" != radv-xclipse ] && [ "${GPU_BACKEND:-venus}" != turnip ] && [ "${GPU_BACKEND:-venus}" != hybris ] && [ "${GPU_BACKEND:-venus}" != hybris-mali ] && [ "${GPU_BACKEND:-venus}" != hybris-adreno ]; then
     REQ_HOST="$REQ_HOST $VT"
 fi
 for f in $REQ_HOST $REQ_BINS; do
@@ -342,8 +348,22 @@ else
     su_ "rm -rf $LSTAGE/hybris"
 fi
 
+# Optional native radv-xclipse Vulkan stack (Samsung Xclipse 550/530/..., glibc ICD for /dev/dri/renderD128)
+if [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+    XCL_OUT="$ROOT/out/radv-xclipse"
+    for xf in libvulkan_radeon.so radeon_xclipse_icd.aarch64.json; do
+        [ -f "$XCL_OUT/$xf" ] || { echo "missing $XCL_OUT/$xf (run: sh linux/distros/radv-xclipse/fetch.sh)" >&2; exit 1; }
+    done
+    adb_ push "$XCL_OUT/libvulkan_radeon.so" "$XCL_OUT/radeon_xclipse_icd.aarch64.json" /data/local/tmp/ >/dev/null
+    [ -f "$XCL_OUT/NOTICE.txt" ] && adb_ push "$XCL_OUT/NOTICE.txt" /data/local/tmp/radv-xclipse-NOTICE.txt >/dev/null
+    su_ "rm -rf $LSTAGE/xclipse && mkdir -p $LSTAGE/xclipse && mv -f /data/local/tmp/libvulkan_radeon.so /data/local/tmp/radeon_xclipse_icd.aarch64.json $LSTAGE/xclipse/ && [ -f /data/local/tmp/radv-xclipse-NOTICE.txt ] && mv -f /data/local/tmp/radv-xclipse-NOTICE.txt $LSTAGE/xclipse/NOTICE.txt || true; rm -f /data/local/tmp/radv-xclipse-NOTICE.txt; chown -R 0:0 $LSTAGE/xclipse && chmod 755 $LSTAGE/xclipse && chmod 644 $LSTAGE/xclipse/*"
+    echo "radv-xclipse Vulkan ICD staged ($DEVICE)"
+else
+    su_ "rm -rf $LSTAGE/xclipse"
+fi
+
 # Hardware groups: merge shared linux/services/<group>/stage + device overrides devices/<id>/<group>/stage + prebuilt binaries
-for gn in audio camera input radio sensors shortcuts user; do
+for gn in ${ONEOS_GROUPS:-audio camera input radio sensors shortcuts user}; do
     gt=$(mktemp -d)
     [ -d "$ROOT/linux/services/$gn/stage" ] && cp -a "$ROOT/linux/services/$gn/stage/." "$gt/"
     [ -d "$DEVDIR/$gn/stage" ] && cp -a "$DEVDIR/$gn/stage/." "$gt/"

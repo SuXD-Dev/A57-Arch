@@ -165,6 +165,22 @@ if [ -d "$LSTAGE/lib" ]; then
     mkdir -p "$R/tmp/x400/lib" && $BB mount --bind "$LSTAGE/lib" "$R/tmp/x400/lib" && say "Vulkan layer bound at /tmp/x400/lib" || say "!!! Vulkan layer could not be bound"
 fi
 
+# Native radv-xclipse Vulkan stack (Samsung Xclipse 550/530/..., glibc ICD, /dev/dri/renderD128)
+if [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+    [ -c /dev/dri/renderD128 ] && grant_dev_node /dev/dri/renderD128
+    if [ -d "$LSTAGE/xclipse" ]; then
+        mkdir -p "$R/usr/lib/xclipse" "$R/usr/share/vulkan/icd.d"
+        if [ -f "$LSTAGE/xclipse/libvulkan_radeon.so" ]; then
+            cp -f "$LSTAGE/xclipse/libvulkan_radeon.so" "$R/usr/lib/xclipse/libvulkan_radeon.so" 2>/dev/null || true
+            [ -f "$R/usr/lib/xclipse/libvulkan_radeon.so" ] && $BB mount --bind "$LSTAGE/xclipse/libvulkan_radeon.so" "$R/usr/lib/xclipse/libvulkan_radeon.so" && say "radv-xclipse driver bound at /usr/lib/xclipse/libvulkan_radeon.so"
+        fi
+        if [ -f "$LSTAGE/xclipse/radeon_xclipse_icd.aarch64.json" ]; then
+            cp -f "$LSTAGE/xclipse/radeon_xclipse_icd.aarch64.json" "$R/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json" 2>/dev/null || true
+            [ -f "$R/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json" ] && $BB mount --bind "$LSTAGE/xclipse/radeon_xclipse_icd.aarch64.json" "$R/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json" && say "radv-xclipse ICD bound at /usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json"
+        fi
+    fi
+fi
+
 # Tune VM for zram swap (keeps file/executable cache in RAM and avoids swap readahead stalls)
 if grep -q zram /proc/swaps 2>/dev/null; then
     echo 100 > /proc/sys/vm/swappiness 2>/dev/null || true
@@ -179,6 +195,14 @@ if [ "${ONEOS_GPU:-auto}" != zink ] && [ "${ONEOS_GPU:-auto}" != sw ] && [ "${GP
     : > "$R/tmp/linux-turnip"
     USE_TURNIP=1
     say "Mesa Turnip KGSL bound at /opt/turnip (direct ${GPU_KGSL_DEV:-/dev/kgsl-3d0})"
+fi
+
+# Native radv-xclipse Vulkan stack (Samsung Xclipse; glibc RADV ICD on /dev/dri/renderD128, Zink for GL/EGL)
+USE_RADV=0
+if [ "$USE_TURNIP" = 0 ] && [ "${ONEOS_GPU:-auto}" != zink ] && [ "${ONEOS_GPU:-auto}" != sw ] && [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+    : > "$R/tmp/linux-radv"
+    USE_RADV=1
+    say "radv-xclipse Vulkan backend selected (ICD ${GPU_VK_ICD:-/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json}, render node ${GPU_RENDER_DEV:-/dev/dri/renderD128})"
 fi
 
 # Native libhybris GPU stack (runs in our already-private mount namespace after --make-rprivate /)
@@ -381,14 +405,14 @@ else
     say "surfaceflinger $SF_PID up after $((n * 100)) ms"
 fi
 
-# Venus server (host side) — only needed when NOT using native Turnip or libhybris
-if [ "$USE_TURNIP" = 0 ] && [ "$USE_HYBRIS" = 0 ]; then
+# Venus server (host side) — only needed when NOT using a native GPU backend (turnip, libhybris, radv-xclipse)
+if [ "$USE_TURNIP" = 0 ] && [ "$USE_HYBRIS" = 0 ] && [ "$USE_RADV" = 0 ]; then
     VKR_DMA_HEAP_NODE=${ONEOS_DMA_HEAP:-${X400_DMA_HEAP:-/dev/dma_heap/system-uncached}} VKR_TRACE=${ONEOS_VKR_TRACE:-${X400_VKR_TRACE:-}} ANDROID_EMU_VK_LOADER_PATH=/system/lib64/libvulkan.so VIRGL_LOG_LEVEL=info \
         "$LSTAGE/x400vt" --venus --no-fork --multi-clients --socket-path="$R/tmp/.virgl_test" > "$D/logs/venus.log" 2>&1 &
     say "Venus server $!"
     sleep 1
 else
-    say "Venus server skipped (native GPU backend active: turnip=$USE_TURNIP hybris=$USE_HYBRIS)"
+    say "Venus server skipped (native GPU backend active: turnip=$USE_TURNIP hybris=$USE_HYBRIS radv-xclipse=$USE_RADV)"
 fi
 
 # Tune VM for 6 GB Linux desktop (reduce aggressive Android zram swap=130 and keep hot dentries/inodes in RAM)
@@ -448,9 +472,22 @@ TCAP=${ONEOS_THERMAL_CAP:-${THERMAL_CAP_C:-78}}
 if [ "$TCAP" != 0 ] && [ -w "/sys/devices/system/cpu/cpufreq/$BIG_POLICY/scaling_max_freq" ]; then
     (
         BIG_Z=""
-        for z in /sys/class/thermal/thermal_zone*; do
-            case "$(cat "$z/type" 2>/dev/null)" in *BIG*|*big*|*cluster1*|*cpu-1-0*) BIG_Z=$z; break;; esac
-        done
+        if [ -n "${THERMAL_ZONE_TYPE:-}" ]; then
+            # Exact zone type from device.env (e.g. CPUCL2 on Exynos s5e8865)
+            for z in /sys/class/thermal/thermal_zone*; do
+                [ "$(cat "$z/type" 2>/dev/null)" = "$THERMAL_ZONE_TYPE" ] && { BIG_Z=$z; break; }
+            done
+        elif [ -n "${THERMAL_ZONE_GLOB:-}" ]; then
+            # Shell glob list from device.env (e.g. "*BIG*|*big*|*cluster1*")
+            for z in /sys/class/thermal/thermal_zone*; do
+                # shellcheck disable=SC2254
+                case "$(cat "$z/type" 2>/dev/null)" in $THERMAL_ZONE_GLOB) BIG_Z=$z; break;; esac
+            done
+        else
+            for z in /sys/class/thermal/thermal_zone*; do
+                case "$(cat "$z/type" 2>/dev/null)" in *BIG*|*big*|*cluster1*|*cpu-1-0*) BIG_Z=$z; break;; esac
+            done
+        fi
         [ -n "$BIG_Z" ] || exit 0
         MAXF=$(cat "/sys/devices/system/cpu/cpufreq/$BIG_POLICY/cpuinfo_max_freq" 2>/dev/null)
         STEPF=${THERMAL_STEP_FREQ:-1920000}
@@ -531,7 +568,7 @@ rm -f "$STAGE/data/oneos_rec_stop" 2>/dev/null
   if [ -e "$STAGE/data/oneos_rec_stop" ]; then
       say "the way back has started: stopping radio and camera groups"
       $BB chroot "$R" /usr/bin/env PATH=/usr/bin:/bin XDG_RUNTIME_DIR=/run/user/12000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/12000/bus setpriv --reuid=12000 --regid=12000 --init-groups systemctl --user exit 2>/dev/null || true
-      $BB chroot "$R" /usr/bin/env PATH=/usr/bin:/usr/sbin:/bin:/sbin sh /tmp/x400/radio/guest.sh stop > "$D/logs/group-radio-stop.log" 2>&1
+      [ -f "$R/tmp/x400/radio/guest.sh" ] && $BB chroot "$R" /usr/bin/env PATH=/usr/bin:/usr/sbin:/bin:/sbin sh /tmp/x400/radio/guest.sh stop > "$D/logs/group-radio-stop.log" 2>&1
       [ -f "$LSTAGE/groups/radio/stop.sh" ] && sh "$LSTAGE/groups/radio/stop.sh" >> "$D/logs/group-radio-stop.log" 2>&1
       [ -f "$LSTAGE/groups/camera/stop.sh" ] && sh "$LSTAGE/groups/camera/stop.sh" >> "$D/logs/group-radio-stop.log" 2>&1
       [ -f "$LSTAGE/groups/sensors/stop.sh" ] && sh "$LSTAGE/groups/sensors/stop.sh" >> "$D/logs/group-radio-stop.log" 2>&1

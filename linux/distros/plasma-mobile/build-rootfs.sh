@@ -2,7 +2,9 @@
 # OneOS Linux: reproducible Arch Linux ARM (aarch64) + KDE Plasma Mobile + stock Mesa (Zink/Turnip)
 # rootfs builder for direct DRM/KMS phones (e.g. Galaxy S25 SM-S931B).
 # Outputs a standalone direct-RW ext4 image: out/plasma-mobile-rootfs.ext4 + out/plasma-mobile-packages.lock.
-# Usage: sh linux/distros/plasma-mobile/build-rootfs.sh [--no-image] [--erofs|--ext4] [--gzip]
+# Also installs the pinned radv-xclipse Vulkan ICD (glibc, /dev/dri/renderD128) for Samsung Xclipse
+# devices such as Galaxy A57 (SM-A576B); pass --no-radv-xclipse to skip it.
+# Usage: sh linux/distros/plasma-mobile/build-rootfs.sh [--no-image] [--erofs|--ext4] [--gzip] [--no-radv-xclipse]
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -13,12 +15,14 @@ PMDIR="$ROOT/linux/distros/plasma-mobile"
 NO_IMAGE=0
 USE_EROFS=0
 DO_GZIP=0
+INSTALL_RADV=1
 while [ $# -gt 0 ]; do
     case "$1" in
         --no-image) NO_IMAGE=1 ;;
         --erofs)    USE_EROFS=1 ;;
         --ext4)     USE_EROFS=0 ;;
         --gzip)     DO_GZIP=1 ;;
+        --no-radv-xclipse) INSTALL_RADV=0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
     shift
@@ -90,6 +94,18 @@ sudo chroot "$R" /usr/bin/env LC_ALL=C sh -c "
     find /usr/bin /usr/lib /opt -xdev -type f \( -perm -4000 -o -perm -2000 \) -exec chmod a-s {} + 2>/dev/null || true
     : > /var/lib/oneos-kdp-nosuid.stamp
 "
+
+# radv-xclipse: Samsung Xclipse Vulkan ICD (glibc, Mesa 27 RADV). OpenGL/EGL uses Mesa Zink over it.
+if [ "$INSTALL_RADV" = 1 ]; then
+    echo "== Installing radv-xclipse Vulkan ICD..."
+    sh "$ROOT/linux/distros/radv-xclipse/fetch.sh"
+    XCL="$ROOT/out/radv-xclipse"
+    sudo mkdir -p "$R/usr/lib/xclipse" "$R/usr/share/vulkan/icd.d" "$R/usr/share/licenses/radv-xclipse"
+    sudo install -m 644 "$XCL/libvulkan_radeon.so" "$R/usr/lib/xclipse/libvulkan_radeon.so"
+    sudo install -m 644 "$XCL/radeon_xclipse_icd.aarch64.json" "$R/usr/share/vulkan/icd.d/radeon_xclipse_icd.aarch64.json"
+    [ -f "$XCL/NOTICE.txt" ] && sudo install -m 644 "$XCL/NOTICE.txt" "$R/usr/share/licenses/radv-xclipse/NOTICE.txt"
+    [ -f "$XCL/README.txt" ] && sudo install -m 644 "$XCL/README.txt" "$R/usr/share/licenses/radv-xclipse/README.txt"
+fi
 
 # WirePlumber & on-screen keyboard config
 sudo mkdir -p "$R/etc/wireplumber/wireplumber.conf.d" "$R/etc/xdg" "$R/etc/pacman.d/hooks"

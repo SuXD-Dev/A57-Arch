@@ -42,7 +42,8 @@ validate_one() {
               DISPLAY_WIDTH DISPLAY_HEIGHT DISPLAY_HZ DISPLAY_ROTATION \
               DISPLAY_SCALE_PLASMA DISPLAY_SCALE_OMARCHY DISPLAY_SCALE_COSMIC \
               GPU_BACKEND GPU_KGSL_DEV GPU_VK_ICD GPU_EGL_LIB GPU_GLESV2_LIB \
-              HAS_PEN THERMAL_CAP_C THERMAL_STEP_FREQ
+              HAS_PEN THERMAL_CAP_C THERMAL_STEP_FREQ THERMAL_ZONE_TYPE THERMAL_ZONE_GLOB \
+              CPU_BIG_POLICY GPU_SYSFS_DIR ONEOS_GROUPS
 
         sh -n "$env_file"
         # shellcheck disable=SC1090
@@ -66,8 +67,8 @@ validate_one() {
         esac
 
         case "${GPU_BACKEND:-}" in
-            turnip|hybris|hybris-mali|hybris-adreno|zink|sw) ;;
-            *) fail "invalid GPU_BACKEND='${GPU_BACKEND:-}' (expected turnip|hybris|hybris-mali|hybris-adreno|zink|sw)" ;;
+            radv-xclipse|turnip|hybris|hybris-mali|hybris-adreno|zink|sw) ;;
+            *) fail "invalid GPU_BACKEND='${GPU_BACKEND:-}' (expected radv-xclipse|turnip|hybris|hybris-mali|hybris-adreno|zink|sw)" ;;
         esac
 
         is_pos_int "${DISPLAY_WIDTH:-}"  || fail "DISPLAY_WIDTH must be a positive integer (got '${DISPLAY_WIDTH:-}')"
@@ -107,7 +108,9 @@ validate_one() {
 
         if [ "${GPU_BACKEND:-}" = turnip ]; then
             [ -n "${GPU_KGSL_DEV:-}" ] || fail "GPU_BACKEND=turnip requires GPU_KGSL_DEV"
-            [ -n "${GPU_VK_ICD:-}" ]   || fail "GPU_BACKEND=turnip requires GPU_VK_ICD"
+        fi
+        if [ "${GPU_BACKEND:-}" = turnip ] || [ "${GPU_BACKEND:-}" = radv-xclipse ]; then
+            [ -n "${GPU_VK_ICD:-}" ] || fail "GPU_BACKEND=${GPU_BACKEND} requires GPU_VK_ICD"
         fi
 
         # Validate syntax of any shell scripts staged under this device profile
