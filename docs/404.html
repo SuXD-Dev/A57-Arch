@@ -1,84 +1,410 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="dark" data-lang="pt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>404 — Página não encontrada · OneA57</title>
+  <title>404 - Página não encontrada — OneA57</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#000f1f">
   <meta name="color-scheme" content="dark light">
+  <meta name="application-name" content="OneA57">
   <meta name="description" content="Página não encontrada no site do OneA57 — Arch Linux ARM + KDE Plasma Mobile como convidado no Galaxy A57 5G, sem flash. Volte ao início.">
   <link rel="canonical" href="https://suxd-dev.github.io/A57-Arch/404.html">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OneA57">
-  <meta property="og:title" content="404 — Página não encontrada · OneA57">
+  <meta property="og:title" content="404 - Página não encontrada — OneA57">
   <meta property="og:description" content="O endereço pode estar quebrado ou a página foi movida. Volte ao início para ver o OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G.">
   <meta property="og:url" content="https://suxd-dev.github.io/A57-Arch/404.html">
   <meta property="og:image" content="https://suxd-dev.github.io/A57-Arch/site-assets/img/onea57-social-preview.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="OneA57: Arch Linux, AxionAOSP e mais, ao lado da One UI no Galaxy A57 5G. Nada foi flashado.">
   <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="404 — Página não encontrada · OneA57">
+  <meta name="twitter:title" content="404 - Página não encontrada — OneA57">
   <meta name="twitter:description" content="O endereço pode estar quebrado ou a página foi movida. Volte ao início para ver o OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G.">
   <meta name="twitter:image" content="https://suxd-dev.github.io/A57-Arch/site-assets/img/onea57-social-preview.png">
   <meta name="twitter:image:alt" content="OneA57: Arch Linux, AxionAOSP e mais, ao lado da One UI no Galaxy A57 5G. Nada foi flashado.">
   <link rel="icon" href="/A57-Arch/site-assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/A57-Arch/site-assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/A57-Arch/site-assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&display=swap">
   <link rel="stylesheet" href="/A57-Arch/site-assets/style.css">
+
+  <!-- 404 only: layout for the top controls and the helpful-links block (tokens/classes come from style.css). -->
+  <style>
+    .error-page__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+    .error-page__controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+    html:not(.js) .error-page__controls { display: none; }
+    @media (max-width: 359px) {
+      .error-page__top .brand__name { display: inline; }
+    }
+
+    .error-page__help {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+      margin-top: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hairline);
+    }
+    .error-page__help-title {
+      font-family: var(--md-ref-typeface-brand);
+      font-size: 0.78rem;
+      line-height: 1;
+      font-weight: 650;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--md-sys-color-primary);
+    }
+    .error-page__links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .error-page__link {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 11px;
+      height: 100%;
+      padding: 14px;
+      border: 1px solid var(--hairline);
+      border-radius: var(--md-sys-shape-corner-l-increased);
+      background: var(--md-sys-color-surface-container-low);
+      color: var(--md-sys-color-on-surface);
+      text-decoration: none;
+      transition:
+        background-color var(--md-sys-motion-effects-default),
+        border-color var(--md-sys-motion-effects-default);
+    }
+    .error-page__link:hover {
+      background: var(--md-sys-color-surface-container);
+      border-color: var(--md-sys-color-outline-variant);
+    }
+    .error-page__link-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--md-sys-shape-corner-m);
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+    .error-page__link-icon .icon { width: 20px; height: 20px; }
+    .error-page__link-body {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .error-page__link-title {
+      font-family: var(--md-ref-typeface-brand);
+      font-size: 0.97rem;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .error-page__link-desc {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+    .error-page__link-arrow {
+      width: 18px;
+      height: 18px;
+      margin-top: 9px;
+      color: var(--md-sys-color-primary);
+      transition: transform var(--md-sys-motion-spring-fast);
+    }
+    .error-page__link:hover .error-page__link-arrow { transform: translateX(3px); }
+    @media (max-width: 679px) {
+      .error-page__inner { gap: 14px; }
+      .error-page__links { grid-template-columns: 1fr; gap: 8px; }
+      .error-page__link { padding: 12px; }
+      .error-page__help { margin-top: 6px; padding-top: 18px; gap: 10px; }
+    }
+  </style>
+
+  <!-- Pre-paint: JS flag, theme (storage -> OS preference) and language (storage -> PT). -->
   <script>
     (function () {
-      var d = document.documentElement, t = null;
-      try { t = localStorage.getItem('onea57-theme'); } catch (e) {}
+      var d = document.documentElement, t = null, l = null;
+      d.classList.add('js');
+      try { t = localStorage.getItem('onea57-theme'); l = localStorage.getItem('onea57-lang'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') {
         t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
       }
       d.setAttribute('data-theme', t);
-      if (t === 'light') {
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', '#f3f6ff');
-      }
+      d.style.colorScheme = t;
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'light' ? '#f3f6ff' : '#000f1f');
+      if (l !== 'en') l = 'pt';
+      d.setAttribute('data-lang', l);
+      if (l === 'en') d.setAttribute('lang', 'en');
     })();
   </script>
 </head>
 <body>
+  <!-- Local icon sprite (same 24px / stroke 2 grid as the home page) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+    <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+  </svg>
+
   <main class="error-page" id="conteudo">
     <div class="container error-page__inner">
-      <a class="brand" href="/A57-Arch/">
-        <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="logo-g" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#4C8CF7"/>
-              <stop offset="1" stop-color="#2260E2"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#logo-g)" d="M32 3c9.6 0 14.4 0 19 1.9a16 16 0 0 1 8.1 8.1C61 17.6 61 22.4 61 32s0 14.4-1.9 19a16 16 0 0 1-8.1 8.1C46.4 61 41.6 61 32 61s-14.4 0-19-1.9a16 16 0 0 1-8.1-8.1C3 46.4 3 41.6 3 32s0-14.4 1.9-19A16 16 0 0 1 13 4.9C17.6 3 22.4 3 32 3Z"/>
-          <rect x="26.5" y="18.5" width="17.5" height="27" rx="5.2" fill="#A9C4F5"/>
-          <rect x="20" y="22" width="18.5" height="30.5" rx="5.6" fill="#FFFFFF"/>
-        </svg>
-        <span class="brand__name">OneA57</span>
-      </a>
+      <header class="error-page__top">
+        <a class="brand" href="/A57-Arch/">
+          <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="logo-g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4C8CF7"/>
+                <stop offset="1" stop-color="#2260E2"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#logo-g)" d="M32 3c9.6 0 14.4 0 19 1.9a16 16 0 0 1 8.1 8.1C61 17.6 61 22.4 61 32s0 14.4-1.9 19a16 16 0 0 1-8.1 8.1C46.4 61 41.6 61 32 61s-14.4 0-19-1.9a16 16 0 0 1-8.1-8.1C3 46.4 3 41.6 3 32s0-14.4 1.9-19A16 16 0 0 1 13 4.9C17.6 3 22.4 3 32 3Z"/>
+            <rect x="26.5" y="18.5" width="17.5" height="27" rx="5.2" fill="#A9C4F5"/>
+            <rect x="20" y="22" width="18.5" height="30.5" rx="5.6" fill="#FFFFFF"/>
+          </svg>
+          <span class="brand__name">OneA57</span>
+        </a>
+
+        <div class="error-page__controls">
+          <div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="aria-label:a11y.langGroup">
+            <button class="lang-btn" type="button" data-lang="pt" aria-pressed="true" lang="pt">PT</button>
+            <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+          </div>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Ativar tema claro">
+            <svg class="icon icon-sun" aria-hidden="true" focusable="false"><use href="#i-sun"/></svg>
+            <svg class="icon icon-moon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+          </button>
+        </div>
+      </header>
 
       <p class="error-page__code" aria-hidden="true">404</p>
-      <h1 class="error-page__title">Página não encontrada</h1>
-      <p class="error-page__text">O endereço pode estar quebrado ou a página foi movida. Volte ao início para ver o OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G.</p>
+      <h1 class="error-page__title" data-i18n="error.title">Página não encontrada</h1>
+      <p class="error-page__text" data-i18n="error.lead">O endereço pode estar quebrado ou a página foi movida. Volte ao início para ver o OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G.</p>
 
       <div class="error-page__actions">
         <a class="btn btn--filled btn--lg" href="/A57-Arch/">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></svg>
-          Voltar ao início
+          <svg class="icon btn__icon--trail" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+          <span data-i18n="error.home">Voltar ao início</span>
         </a>
-        <a class="btn btn--tonal btn--lg" href="https://github.com/SuXD-Dev/A57-Arch" target="_blank" rel="noopener">
-          Ver no GitHub
-          <span class="visually-hidden"> (abre em nova aba)</span>
+        <a class="btn btn--tonal btn--lg" href="https://github.com/SuXD-Dev/A57-Arch" target="_blank" rel="noopener noreferrer">
+          <svg class="icon icon--fill" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+          <span data-i18n="error.github">Ver no GitHub</span>
+          <svg class="icon btn__icon--trail" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"/></svg>
+          <span class="visually-hidden" data-i18n="a11y.newTab"> (abre em nova aba)</span>
         </a>
       </div>
+
+      <nav class="error-page__help" aria-labelledby="help-title">
+        <h2 class="error-page__help-title" id="help-title" data-i18n="error.helpTitle">Links úteis</h2>
+        <ul class="error-page__links">
+          <li>
+            <a class="error-page__link" href="/A57-Arch/#downloads">
+              <span class="error-page__link-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></span>
+              <span class="error-page__link-body">
+                <span class="error-page__link-title" data-i18n="error.dlTitle">Downloads</span>
+                <span class="error-page__link-desc" data-i18n="error.dlDesc">Baixe a versão mais recente do OneA57 (v0.1.0).</span>
+              </span>
+              <svg class="icon error-page__link-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="error-page__link" href="/A57-Arch/#instalacao">
+              <span class="error-page__link-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg></span>
+              <span class="error-page__link-body">
+                <span class="error-page__link-title" data-i18n="error.installTitle">Instalação</span>
+                <span class="error-page__link-desc" data-i18n="error.installDesc">Siga o passo a passo para instalar no Galaxy A57 5G.</span>
+              </span>
+              <svg class="icon error-page__link-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="error-page__link" href="/A57-Arch/#requisitos">
+              <span class="error-page__link-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-smartphone"/></svg></span>
+              <span class="error-page__link-body">
+                <span class="error-page__link-title" data-i18n="error.reqTitle">Requisitos</span>
+                <span class="error-page__link-desc" data-i18n="error.reqDesc">Confira o que é necessário antes de começar.</span>
+              </span>
+              <svg class="icon error-page__link-arrow" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+            </a>
+          </li>
+        </ul>
+      </nav>
     </div>
   </main>
+
+  <!-- Self-contained i18n + theme toggle (the 404 page does not load app.js). -->
+  <script>
+    (function () {
+      'use strict';
+      var doc = document.documentElement;
+      var $ = function (sel, root) { return (root || document).querySelector(sel); };
+      var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+      var store = {
+        get: function (key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
+        set: function (key, value) { try { window.localStorage.setItem(key, value); } catch (e) {} }
+      };
+
+      var I18N = {
+        pt: {
+          meta: {
+            title: '404 - Página não encontrada — OneA57',
+            desc: 'Página não encontrada no site do OneA57 — Arch Linux ARM + KDE Plasma Mobile como convidado no Galaxy A57 5G, sem flash. Volte ao início.',
+            ogTitle: '404 - Página não encontrada — OneA57',
+            ogDesc: 'O endereço pode estar quebrado ou a página foi movida. Volte ao início para ver o OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G.',
+            ogAlt: 'OneA57: Arch Linux, AxionAOSP e mais, ao lado da One UI no Galaxy A57 5G. Nada foi flashado.'
+          },
+          'a11y.langGroup': 'Idioma',
+          'a11y.themeToLight': 'Ativar tema claro',
+          'a11y.themeToDark': 'Ativar tema escuro',
+          'a11y.newTab': ' (abre em nova aba)',
+          'error.title': 'Página não encontrada',
+          'error.lead': 'O endereço pode estar quebrado ou a página foi movida. Volte ao início para ver o OneA57 — Arch Linux ARM + KDE Plasma Mobile no Galaxy A57 5G.',
+          'error.home': 'Voltar ao início',
+          'error.github': 'Ver no GitHub',
+          'error.helpTitle': 'Links úteis',
+          'error.dlTitle': 'Downloads',
+          'error.dlDesc': 'Baixe a versão mais recente do OneA57 (v0.1.0).',
+          'error.installTitle': 'Instalação',
+          'error.installDesc': 'Siga o passo a passo para instalar no Galaxy A57 5G.',
+          'error.reqTitle': 'Requisitos',
+          'error.reqDesc': 'Confira o que é necessário antes de começar.'
+        },
+        en: {
+          meta: {
+            title: '404 - Page not found — OneA57',
+            desc: 'Page not found on the OneA57 site — Arch Linux ARM + KDE Plasma Mobile as a guest on the Galaxy A57 5G, no flashing. Head back to the home page.',
+            ogTitle: '404 - Page not found — OneA57',
+            ogDesc: 'The address may be broken or the page may have moved. Head back to the home page to see OneA57 — Arch Linux ARM + KDE Plasma Mobile on the Galaxy A57 5G.',
+            ogAlt: 'OneA57: Arch Linux, AxionAOSP and more, side by side with One UI on the Galaxy A57 5G. Nothing was flashed.'
+          },
+          'a11y.langGroup': 'Language',
+          'a11y.themeToLight': 'Switch to light theme',
+          'a11y.themeToDark': 'Switch to dark theme',
+          'a11y.newTab': ' (opens in a new tab)',
+          'error.title': 'Page not found',
+          'error.lead': 'The address may be broken or the page may have moved. Head back to the home page to see OneA57 — Arch Linux ARM + KDE Plasma Mobile on the Galaxy A57 5G.',
+          'error.home': 'Back to home',
+          'error.github': 'View on GitHub',
+          'error.helpTitle': 'Useful links',
+          'error.dlTitle': 'Downloads',
+          'error.dlDesc': 'Download the latest OneA57 release (v0.1.0).',
+          'error.installTitle': 'Installation',
+          'error.installDesc': 'Follow the step-by-step guide to install it on the Galaxy A57 5G.',
+          'error.reqTitle': 'Requirements',
+          'error.reqDesc': 'Check what you need before getting started.'
+        }
+      };
+
+      var lang = doc.getAttribute('data-lang') === 'en' ? 'en' : 'pt';
+
+      function t(key) {
+        var table = I18N[lang] || I18N.pt;
+        if (Object.prototype.hasOwnProperty.call(table, key)) return table[key];
+        return Object.prototype.hasOwnProperty.call(I18N.pt, key) ? I18N.pt[key] : '';
+      }
+
+      function setMeta(attr, name, value) {
+        var el = document.querySelector('meta[' + attr + '="' + name + '"]');
+        if (el) el.setAttribute('content', value);
+      }
+
+      /* ---------------- Theme ---------------- */
+      var themeMeta = $('meta[name="theme-color"]');
+      function currentTheme() {
+        return doc.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      }
+      function refreshThemeBtn() {
+        var btn = $('#theme-toggle');
+        if (btn) btn.setAttribute('aria-label', t(currentTheme() === 'light' ? 'a11y.themeToDark' : 'a11y.themeToLight'));
+      }
+      function setTheme(theme, persist) {
+        theme = theme === 'light' ? 'light' : 'dark';
+        doc.setAttribute('data-theme', theme);
+        doc.style.colorScheme = theme;
+        if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f3f6ff' : '#000f1f');
+        if (persist) store.set('onea57-theme', theme);
+        refreshThemeBtn();
+      }
+
+      /* ---------------- Language ---------------- */
+      function applyLang(next, opts) {
+        opts = opts || {};
+        lang = next === 'en' ? 'en' : 'pt';
+        doc.setAttribute('data-lang', lang);
+        doc.setAttribute('lang', lang === 'en' ? 'en' : 'pt-BR');
+
+        $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+        $$('[data-i18n-attr]').forEach(function (el) {
+          el.getAttribute('data-i18n-attr').split(';').forEach(function (pair) {
+            var i = pair.indexOf(':');
+            if (i < 0) return;
+            var attr = pair.slice(0, i).trim();
+            var key = pair.slice(i + 1).trim();
+            if (attr && key) el.setAttribute(attr, t(key));
+          });
+        });
+
+        var meta = I18N[lang].meta;
+        document.title = meta.title;
+        setMeta('name', 'description', meta.desc);
+        setMeta('property', 'og:title', meta.ogTitle);
+        setMeta('property', 'og:description', meta.ogDesc);
+        setMeta('property', 'og:image:alt', meta.ogAlt);
+        setMeta('property', 'og:locale', lang === 'en' ? 'en_US' : 'pt_BR');
+        setMeta('property', 'og:locale:alternate', lang === 'en' ? 'pt_BR' : 'en_US');
+        setMeta('name', 'twitter:title', meta.ogTitle);
+        setMeta('name', 'twitter:description', meta.ogDesc);
+        setMeta('name', 'twitter:image:alt', meta.ogAlt);
+
+        $$('.lang-btn').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
+        });
+        if (opts.persist !== false) store.set('onea57-lang', lang);
+        refreshThemeBtn();
+      }
+
+      /* ---------------- Wiring ---------------- */
+      $$('.lang-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyLang(btn.getAttribute('data-lang')); });
+      });
+      var themeBtn = $('#theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          setTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+        });
+      }
+
+      /* Sync everything with the state restored by the head script (never persists on load). */
+      applyLang(lang, { persist: false });
+      setTheme(currentTheme(), false);
+    })();
+  </script>
 </body>
 </html>

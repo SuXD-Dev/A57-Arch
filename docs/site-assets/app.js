@@ -523,6 +523,17 @@
     if (persist) store.set('onea57-theme', theme);
     refreshThemeBtn();
   }
+  /* Follow the OS color scheme only while the user has no explicit saved choice;
+     a toggle click persists and wins from then on. Never writes storage here. */
+  const mqLight = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  function onSystemThemeChange() {
+    if (store.get('onea57-theme') !== null) return;
+    setTheme(mqLight && mqLight.matches ? 'light' : 'dark', false);
+  }
+  if (mqLight) {
+    if (mqLight.addEventListener) mqLight.addEventListener('change', onSystemThemeChange);
+    else if (mqLight.addListener) mqLight.addListener(onSystemThemeChange);
+  }
 
   /* ---------------- Mobile menu ---------------- */
   const menuBtn = $('#menu-toggle');
@@ -556,6 +567,7 @@
   function refreshDynamic() {
     refreshThemeBtn();
     refreshMenuBtn();
+    resyncCopiedButtons();
     placeIndicator();
     updateSpy();
   }
@@ -565,6 +577,7 @@
     lang = next === 'en' ? 'en' : 'pt';
     doc.setAttribute('data-lang', lang);
     doc.setAttribute('lang', lang === 'en' ? 'en' : 'pt-BR');
+    window.__onea57Lang = lang;
 
     $$('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
     $$('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
@@ -622,10 +635,93 @@
   }
 
   function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
-    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
+      }
+    } catch (e) { /* writeText threw synchronously: fall through to legacy */ }
     return Promise.resolve(legacyCopy(text));
+  }
+
+  /* ---------------- Copy button state (per button, language-aware) ----------------
+     The 2 s "copied" state lives in a WeakMap so the timer can be cancelled when the
+     language is re-applied or the button is clicked again, and the visible label /
+     aria-label / icon are always re-synced to the current language (never to the one
+     captured before the switch). */
+  const COPY_RESET_MS = 2000;
+  const copyState = new WeakMap(); /* btn -> { timer, expires, prevAria } */
+
+  function copyLabelEl(btn) {
+    return btn.querySelector('[data-copy-label]');
+  }
+
+  function cancelCopyTimer(btn) {
+    const state = copyState.get(btn);
+    if (state && state.timer) window.clearTimeout(state.timer);
+    copyState.delete(btn);
+  }
+
+  /* Restores the action aria-label in the CURRENT language: recomputed from
+     data-i18n-attr when present, otherwise the static value saved on mark. */
+  function restoreCopyAria(btn, state) {
+    if (!btn.hasAttribute || !btn.hasAttribute('aria-label')) return;
+    const spec = btn.getAttribute('data-i18n-attr');
+    if (spec) {
+      const pairs = spec.split(';');
+      for (let i = 0; i < pairs.length; i++) {
+        const j = pairs[i].indexOf(':');
+        if (j < 0) continue;
+        if (pairs[i].slice(0, j).trim() === 'aria-label') {
+          btn.setAttribute('aria-label', t(pairs[i].slice(j + 1).trim()));
+          return;
+        }
+      }
+    }
+    if (state && typeof state.prevAria === 'string') btn.setAttribute('aria-label', state.prevAria);
+  }
+
+  function resetCopyBtn(btn) {
+    const state = copyState.get(btn);
+    cancelCopyTimer(btn);
+    if (!btn.classList) return;
+    btn.classList.remove('is-copied');
+    const label = copyLabelEl(btn);
+    if (label) label.textContent = t('code.copy');
+    restoreCopyAria(btn, state);
+  }
+
+  function markCopyBtn(btn) {
+    const prev = copyState.get(btn);
+    cancelCopyTimer(btn);
+    btn.classList.add('is-copied');
+    const label = copyLabelEl(btn);
+    if (label) label.textContent = t('code.copied');
+    const state = {
+      timer: 0,
+      expires: Date.now() + COPY_RESET_MS,
+      prevAria: prev ? prev.prevAria : btn.getAttribute('aria-label')
+    };
+    if (btn.hasAttribute && btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', t('code.copied'));
+    state.timer = window.setTimeout(() => resetCopyBtn(btn), COPY_RESET_MS);
+    copyState.set(btn, state);
+  }
+
+  /* Language applied while a button still shows the copied state: re-sync label and
+     aria-label to code.copied in the new language and keep the remaining time, so the
+     button still returns to the normal label (code.copy) in the current language. */
+  function resyncCopiedButtons() {
+    $$('.copy-btn.is-copied').forEach((btn) => {
+      const state = copyState.get(btn);
+      const remaining = state ? Math.max(0, state.expires - Date.now()) : COPY_RESET_MS;
+      cancelCopyTimer(btn);
+      const label = copyLabelEl(btn);
+      if (label) label.textContent = t('code.copied');
+      const prevAria = state ? state.prevAria : btn.getAttribute('aria-label');
+      if (btn.hasAttribute && btn.hasAttribute('aria-label')) btn.setAttribute('aria-label', t('code.copied'));
+      const next = { timer: 0, expires: Date.now() + remaining, prevAria: prevAria };
+      next.timer = window.setTimeout(() => resetCopyBtn(btn), remaining);
+      copyState.set(btn, next);
+    });
   }
 
   /* ---------------- Navigation state ---------------- */
@@ -656,6 +752,14 @@
       navIndicator.style.transform = 'translateX(' + link.offsetLeft + 'px)';
     }
     navIndicator.classList.add('is-visible');
+  }
+
+  /* rAF-debounced reposition, used by layout-affecting events (ResizeObserver,
+     font loading, breakpoint changes) to avoid work loops. */
+  let indicatorRaf = 0;
+  function scheduleIndicator() {
+    if (indicatorRaf) return;
+    indicatorRaf = window.requestAnimationFrame(() => { indicatorRaf = 0; placeIndicator(); });
   }
 
   function setActive(id) {
@@ -750,14 +854,7 @@
     copyText(text).then((ok) => {
       showSnack(t(ok ? (btn.getAttribute('data-copied-msg') || 'snack.codeCopied') : 'snack.copyFailed'));
       if (!ok) return;
-      btn.classList.add('is-copied');
-      const label = btn.querySelector('[data-copy-label]');
-      if (label) label.textContent = t('code.copied');
-      window.clearTimeout(btn._copyTimer);
-      btn._copyTimer = window.setTimeout(() => {
-        btn.classList.remove('is-copied');
-        if (label) label.textContent = t('code.copy');
-      }, 2000);
+      markCopyBtn(btn);
     });
   });
 
@@ -773,6 +870,25 @@
   window.addEventListener('scroll', requestScrollFrame, { passive: true });
   window.addEventListener('resize', () => { placeIndicator(); requestScrollFrame(); });
   window.addEventListener('load', () => { placeIndicator(); requestScrollFrame(); });
+
+  /* Reposition the nav indicator when webfonts finish loading, when the nav box
+     changes size (including becoming visible on mobile→desktop) and when the
+     desktop breakpoint flips. All guarded; ResizeObserver is debounced via rAF. */
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener('loadingdone', () => { scheduleIndicator(); requestScrollFrame(); });
+  }
+  if ('ResizeObserver' in window && navIndicator) {
+    try {
+      const roTarget = navIndicator.parentElement || $('.nav');
+      if (roTarget) {
+        const ro = new window.ResizeObserver(() => scheduleIndicator());
+        ro.observe(roTarget);
+      }
+    } catch (e) { /* ResizeObserver unavailable: resize/load events still cover it */ }
+  }
+  if (mqDesktop.addEventListener) {
+    mqDesktop.addEventListener('change', () => { scheduleIndicator(); });
+  }
 
   /* ---------------- Reveal on scroll ---------------- */
   const revealEls = $$('[data-reveal]');

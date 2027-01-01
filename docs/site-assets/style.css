@@ -3,7 +3,8 @@
    Seed colour: #1793D1 (Arch blue) · scheme: vibrant (spec 2025), dark-first
    1. Tokens   2. Base   3. Typography & layout   4. Actions & surfaces
    5. App bar & navigation   6. Hero   7. Sections   8. Overlays & 404
-   9. Motion preferences, print, forced colors
+   9. Motion preferences, print, forced colors, contrast
+   10. Progressive refinements: scrollbar, small screens
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -894,6 +895,8 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
 .code-block pre code { font-size: inherit; }
 .code-block pre .c { color: var(--md-sys-color-on-surface-variant); }
 .code-block pre:focus-visible { outline-offset: -3px; }
+/* The block clips (overflow: hidden), so pull the ring inside the button edge. */
+.code-block__bar .copy-btn--label:focus-visible { outline-offset: -2px; }
 
 .copy-btn--label {
   display: inline-flex;
@@ -2317,7 +2320,7 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
 }
 
 /* --------------------------------------------------------------------------
-   9. Motion preferences, print, forced colors
+   9. Motion preferences, print, forced colors, contrast
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -2344,17 +2347,117 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
 }
 
 @media print {
+  /* Paged media: sane paper margins (widely supported; harmless if ignored). */
+  @page { margin: 14mm 12mm; }
+
+  /* Ink on paper regardless of theme: force the light palette with dark
+     foregrounds, so text stays readable whether or not the browser prints
+     backgrounds (economy below lets it skip them). */
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"],
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --md-sys-color-primary: #00618e;
+    --md-sys-color-on-primary: #000000;
+    --md-sys-color-primary-container: #d6ecff;
+    --md-sys-color-on-primary-container: #000000;
+    --md-sys-color-secondary: #00466f;
+    --md-sys-color-on-secondary: #000000;
+    --md-sys-color-secondary-container: #d3e5f5;
+    --md-sys-color-on-secondary-container: #000000;
+    --md-sys-color-tertiary: #41389b;
+    --md-sys-color-on-tertiary: #000000;
+    --md-sys-color-tertiary-container: #e3ddff;
+    --md-sys-color-on-tertiary-container: #000000;
+    --md-sys-color-error: #8f1017;
+    --md-sys-color-on-error: #000000;
+    --md-sys-color-error-container: #ffd9d7;
+    --md-sys-color-on-error-container: #000000;
+    --md-sys-color-success: #0e4d29;
+    --md-sys-color-on-success: #000000;
+    --md-sys-color-success-container: #c9ecd5;
+    --md-sys-color-on-success-container: #000000;
+    --md-sys-color-warning: #6b3f00;
+    --md-sys-color-on-warning: #000000;
+    --md-sys-color-warning-container: #ffe6c7;
+    --md-sys-color-on-warning-container: #000000;
+    --md-sys-color-surface: #ffffff;
+    --md-sys-color-on-surface: #000000;
+    --md-sys-color-surface-variant: #eef3f9;
+    --md-sys-color-on-surface-variant: #405e7e;
+    --md-sys-color-surface-dim: #ffffff;
+    --md-sys-color-surface-bright: #ffffff;
+    --md-sys-color-surface-container-lowest: #ffffff;
+    --md-sys-color-surface-container-low: #f7f9fd;
+    --md-sys-color-surface-container: #eef3fa;
+    --md-sys-color-surface-container-high: #e4ecf6;
+    --md-sys-color-surface-container-highest: #d9e5f2;
+    --md-sys-color-outline: #5b799b;
+    --md-sys-color-outline-variant: #91b0d4;
+    --md-sys-color-inverse-surface: #000000;
+    --md-sys-color-inverse-on-surface: #ffffff;
+    --md-sys-color-inverse-primary: #00618e;
+    --md-sys-color-surface-tint: #00618e;
+    --hairline: #5b799b;
+    --hero-frame-ring: #5b799b;
+  }
+
+  /* Interactive-only chrome never makes sense on paper. */
   .app-bar,
   .skip-link,
   .fab,
   .snackbar,
   .mobile-menu,
   .hero__bloom,
-  .hero__glow { display: none !important; }
-  body { background: #fff; color: #000; }
+  .hero__glow,
+  .copy-btn { display: none !important; }
+
+  body {
+    background: #fff;
+    color: #000;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+  }
+
+  /* Drop heavy paint (shadows, blurs, gradient flourishes) for crisp print. */
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    filter: none !important;
+    text-shadow: none !important;
+  }
+  .statement::after,
+  .error-page::before,
+  .footer::before { background: none !important; }
+
   .section, .hero { padding-block: 18px; }
   .has-reveal [data-reveal] { opacity: 1 !important; transform: none !important; }
-  .section--band, .panel, .info-card, .dl-card, .device-card, .arch__frame, .callout { break-inside: avoid; }
+
+  /* Buttons and pills carry their own outline on paper instead of fills. */
+  .btn,
+  .icon-btn--filled,
+  .lang-btn[aria-pressed="true"],
+  .path-chip--ok {
+    background: none !important;
+    color: #000 !important;
+    border: 1px solid #000 !important;
+  }
+  .istep::before {
+    background: none !important;
+    color: #000 !important;
+    border: 1px solid #000 !important;
+  }
+  /* The dark theme hardcodes a near-black code background — undo it for paper. */
+  .code-block { background: #fff !important; }
+
+  /* Keep blocks whole; keep headings with their content. */
+  .section--band, .panel, .info-card, .dl-card, .device-card, .arch__frame, .callout,
+  .code-block, .step, .istep, .req, .hash, .statement, .stat, .details--card { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  img { break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
 }
 
 @media (forced-colors: active) {
@@ -2363,7 +2466,67 @@ code, kbd, samp, pre { font-family: var(--md-ref-typeface-mono); font-size: 0.92
   }
   .nav__indicator, .fab { border: 1px solid CanvasText; }
   .step::before, .istep::before { border: 1px solid CanvasText; }
+  /* Surfaces told apart only by background colour need a real edge
+     (box-sizing: border-box keeps every fixed-size tile unshifted). */
+  .callout--warning, .statement, .hash, .path-chip--ok, .eyebrow__num,
+  .panel__icon, .dl-card__icon, .device-card__icon, .req__icon, .info-card__icon,
+  .snackbar { border: 1px solid CanvasText; }
+  .arch-node--os, .arch-node--guest { border-color: CanvasText; }
+  .mobile-menu__link[aria-current="location"] { border: 1px solid CanvasText; }
+  /* The stats grid draws its separators through a 1px gap over the parent
+     background — repaint the lines with the system text colour. */
+  .stats { background: CanvasText; }
+  /* Link affordance survives where the pill/container colours vanish. */
+  .nav__link, .mobile-menu__link, .footer__link, .text-link,
+  .brand, .credit__name, .btn--text { text-decoration: underline; }
+  /* System focus and selection colours. */
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  ::selection { background: Highlight; color: HighlightText; }
+  /* Keep a visible hierarchy inside code blocks. */
+  .code-block pre .c { color: GrayText; }
+}
+
+/* "Increase contrast" users: solid, darker hairlines instead of translucent
+   ones. Tokens only, inside the preference — the default theme is untouched. */
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"],
+  :root:not([data-theme]) {
+    --hairline: var(--md-sys-color-outline);
+    --hero-frame-ring: var(--md-sys-color-outline-variant);
+  }
 }
 
 /* Programmatic focus targets (skip-link / route targets) do not need a ring */
 [tabindex="-1"]:focus-visible { outline: none; }
+
+/* --------------------------------------------------------------------------
+   10. Progressive refinements: scrollbar, small screens
+   -------------------------------------------------------------------------- */
+
+/* Slim, theme-aware scrollbars. Standard properties win where supported;
+   the ::-webkit-* rules only apply in engines without them (and are
+   ignored per element once the standard properties take over). */
+html {
+  scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+  scrollbar-width: thin;
+}
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--md-sys-color-outline); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Very narrow screens (≤359px): stack the primary CTAs one per row at full
+   width so long translated labels can never overflow the viewport. */
+@media (max-width: 359px) {
+  .hero__actions .btn,
+  .error-page__actions .btn { flex: 1 1 100%; }
+}
